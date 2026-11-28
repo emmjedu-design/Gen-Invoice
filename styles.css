@@ -23,15 +23,16 @@ svg{width:15px;height:15px;flex:none}
 
 /* ---------- APPBAR ---------- */
 .appbar{position:sticky;top:0;z-index:40;height:var(--appbar-h);display:flex;align-items:center;gap:10px;padding:0 18px;background:var(--brown-950);color:#f7f1e4;border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;overflow:hidden}
 .brand img{height:36px;width:auto;border-radius:6px;background:transparent}
-.brand-div{width:1px;height:26px;background:rgba(247,241,228,.18)}
-.brand-name{font-family:var(--serif);font-size:16px;letter-spacing:.01em;color:#fbf5e6;white-space:nowrap}
-.brand-sub{font-size:10.5px;color:#bfae8b;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.pill-private{display:flex;align-items:center;gap:6px;margin-left:10px;font-size:11px;padding:5px 10px;border-radius:99px;background:rgba(185,154,75,.14);border:1px solid rgba(185,154,75,.3);color:#e2d3b2;white-space:nowrap}
+.brand>div{min-width:0}
+.brand-div{width:1px;height:26px;background:rgba(247,241,228,.18);flex:none}
+.brand-name{font-family:var(--serif);font-size:16px;letter-spacing:.01em;color:#fbf5e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.brand-sub{font-size:10.5px;color:#bfae8b;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pill-private{display:flex;align-items:center;gap:6px;margin-left:10px;font-size:11px;padding:5px 10px;border-radius:99px;background:rgba(185,154,75,.14);border:1px solid rgba(185,154,75,.3);color:#e2d3b2;white-space:nowrap;flex:none}
 .pill-private svg{width:12px;height:12px;color:var(--gold-2)}
 .appbar-spacer{flex:1}
-.appbar .btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#f4ecdb;height:34px;padding:0 12px}
+.appbar .btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#f4ecdb;height:34px;padding:0 12px;flex:none}
 .appbar .btn:hover{background:rgba(255,255,255,.11)}
 .appbar .btn.ghost{background:transparent}
 .appbar .btn.primary{background:linear-gradient(180deg,#cbae63,#b99a4b);border-color:#a98c41;color:#2d2410;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.25) inset}
@@ -524,6 +525,9 @@ body.mode-receipt #btnDesign{display:none!important}
 }
 
 /* mobile */
+@media(max-width:1180px){
+  .pill-private{display:none}
+}
 @media(max-width:960px){
   .shell{grid-template-columns:1fr}
   .panel{max-height:none;border-right:0;border-bottom:1px solid var(--line);order:2}
@@ -535,7 +539,11 @@ body.mode-receipt #btnDesign{display:none!important}
   .appbar .btn .lbl{display:none}
   .appbar .btn{padding:0 10px}
 }
-@media(max-width:560px){
-  .brand{min-width:0;overflow:hidden}
+@media(max-width:640px){
   .brand-div,.brand-name{display:none}
+}
+@media(max-width:480px){
+  .appbar{gap:4px;padding:0 8px}
+  .appbar .btn{padding:0 8px}
+  .brand img{height:28px}
 }
