@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview — Share button</title>
+<link rel="stylesheet" href="../vendor/fonts.css">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body{background:#f2ebdc}
+  .pv-wrap{max-width:1240px;margin:0 auto;padding:26px 24px 40px}
+  .pv-eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .pv-title{font-family:var(--serif);font-size:30px;color:var(--ink);margin:4px 0 6px}
+  .pv-sub{color:var(--ink-2);font-size:13.5px;margin:0 0 22px;max-width:720px}
+
+  /* real appbar clone */
+  .pv-barwrap{position:relative;margin:0 0 30px}
+  .pv-barwrap .appbar{border-radius:14px;border:1px solid #000;position:relative;overflow:visible}
+  .btn.pv-new{outline:2px dashed rgba(203,174,99,.85);outline-offset:3px;position:relative}
+  .pv-newtag{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#cbae63;color:#2d2410;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .pv-newtag:after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#cbae63;border-bottom:0}
+
+  .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+
+  .pv-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+  .pv-card h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 2px;font-weight:600}
+  .pv-card p.lead{margin:0 0 16px;font-size:12.5px;color:var(--ink-2)}
+
+  /* ---- phone ---- */
+  .pv-phone{width:372px;margin:0 auto;border:10px solid #17130a;border-radius:42px;overflow:hidden;position:relative;background:#000;box-shadow:0 24px 50px -24px rgba(42,33,16,.55)}
+  .pv-phone .pv-screen{position:relative;height:590px;overflow:hidden;background:#efe7d5}
+  .pv-paper{position:absolute;inset:0;background:url(screen-paper.png) top center/100% auto no-repeat;filter:brightness(.86)}
+  .pv-dim{position:absolute;inset:0;background:rgba(20,16,8,.42)}
+  .pv-sheet{position:absolute;left:0;right:0;bottom:0;background:#fbf8f1;border-radius:22px 22px 0 0;padding:10px 14px 16px;box-shadow:0 -18px 40px rgba(0,0,0,.35)}
+  .pv-grab{width:38px;height:4px;border-radius:99px;background:#d9cfb9;margin:0 auto 12px}
+  .pv-sheet-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+  .pv-sheet-head .t{font-size:13px;font-weight:600;color:#241c0f}
+  .pv-x{width:24px;height:24px;border-radius:99px;background:#eae1cd;color:#6b5b3c;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+  .pv-file{display:flex;align-items:center;gap:10px;background:#f1e9d8;border:1px solid #e3d7bd;border-radius:12px;padding:9px 11px;margin-bottom:14px}
+  .pv-file .ic{width:34px;height:42px;border-radius:5px;background:#9c3b2e;color:#fbe7e1;display:flex;align-items:flex-end;justify-content:center;font-size:8px;font-weight:700;letter-spacing:.04em;padding-bottom:5px;position:relative}
+  .pv-file .ic:before{content:"";position:absolute;top:0;right:0;border:6px solid #f1e9d8;border-left-color:transparent;border-bottom-color:transparent}
+  .pv-file .nm{font-size:11.5px;font-weight:600;color:#241c0f;word-break:break-all;line-height:1.35}
+  .pv-file .meta{font-size:10.5px;color:#8a7a5c}
+  .pv-targets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin-bottom:14px}
+  .pv-target{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:9.5px;color:#5c4e33}
+  .pv-target .b{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+  .pv-target .b svg{width:20px;height:20px}
+  .c-wa{background:#25b365}
+  .c-mail{background:#3b7de0}
+  .c-msg{background:#34a853}
+  .c-drive{background:#4285f4}
+  .c-copy{background:#8a7a5c}
+  .c-more{background:#b3a78c}
+  .pv-cancel{width:100%;height:38px;border-radius:11px;border:0;background:#eee5d3;color:#4c3c1d;font-weight:600;font-size:12px}
+
+  /* ---- desktop ---- */
+  .pv-window{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fffdf8;box-shadow:0 16px 34px -22px rgba(42,33,16,.45);position:relative}
+  .pv-chrome{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#eee5d3;border-bottom:1px solid #e0d4ba}
+  .pv-dot{width:9px;height:9px;border-radius:99px}
+  .pv-url{flex:1;margin-left:8px;background:#fbf7ec;border:1px solid #e0d4ba;border-radius:7px;font-size:10px;color:#8a7a5c;padding:4px 8px}
+  .pv-body{position:relative;height:420px;overflow:hidden;background:#efe7d5}
+  .pv-body .pv-paper{filter:brightness(.94)}
+  .pv-toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:#241c0f;color:#f6efdc;font-size:11.5px;padding:9px 14px 9px 11px;border-radius:99px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.3);white-space:nowrap}
+  .pv-toast .tick{width:16px;height:16px;border-radius:99px;background:#cbae63;color:#2d2410;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+
+  .pv-bullets{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+  .pv-bullets li{display:flex;gap:9px;font-size:12px;color:var(--ink-2);line-height:1.45}
+  .pv-bullets .n{flex:none;width:18px;height:18px;border-radius:99px;background:rgba(185,154,75,.2);color:#6b5426;font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .pv-note{margin:24px 0 0;padding:12px 14px;border:1px dashed #d8c9a6;border-radius:10px;background:#fbf7ec;font-size:12px;color:var(--ink-2);line-height:1.5}
+  .pv-note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2.5h5.2L12.5 6v7.5H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.2 2.5V6h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-print" viewBox="0 0 16 16"><path d="M4.5 6V2.5h7V6M4 11.5H2.5V6h11v5.5H12M4.5 9.5h7v4h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0l3-3m-3 3L5 7M3 12v1.5h10V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.3" y="7" width="9.4" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.4a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 16 16"><circle cx="12.2" cy="3.6" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3.8" cy="8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12.2" cy="12.4" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7.1l4.9-2.6M5.5 8.9l4.9 2.6" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 16 16"><rect x="2.2" y="3.6" width="11.6" height="8.8" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 4.4L8 8.6l5.4-4.2" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 16 16"><path d="M2.6 3.4h10.8v7.2H8l-3.2 2.6v-2.6H2.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 16 16"><path d="M8 2.8l6 10.4H2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-1 1M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l1-1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 16 16"><circle cx="3.6" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12.4" cy="8" r="1.2" fill="currentColor"/></symbol>
+</defs></svg>
+
+<div class="pv-wrap">
+  <div class="pv-eyebrow">Preview · nothing shipped yet</div>
+  <h1 class="pv-title">Share invoice</h1>
+  <p class="pv-sub">A Share button joins the toolbar. On phones and tablets it opens the native share sheet with the actual PDF attached. On desktops without file sharing it downloads the same PDF instead — same file, same name.</p>
+
+  <div class="pv-barwrap">
+    <header class="appbar">
+      <div class="brand">
+        <img src="../ceejlux-logo.png" alt="CeejLux">
+        <div class="brand-div"></div>
+        <div>
+          <div class="brand-name">CeejLux Invoice Studio</div>
+          <div class="brand-sub">Invoices · Receipts · A4 / A5 / POS</div>
+        </div>
+      </div>
+      <div class="pill-private"><svg class="i"><use href="#i-lock"/></svg><span>Local-only · files never uploaded</span></div>
+      <div class="appbar-spacer"></div>
+      <button class="btn"><svg><use href="#i-file"/></svg><span class="lbl">Invoices</span><span class="count">1</span></button>
+      <button class="btn ghost"><svg><use href="#i-reset"/></svg><span class="lbl">Reset</span></button>
+      <button class="btn"><svg><use href="#i-print"/></svg><span class="lbl">Print</span></button>
+      <button class="btn pv-new"><span class="pv-newtag">New</span><svg><use href="#i-share"/></svg><span class="lbl">Share</span></button>
+      <button class="btn primary"><svg><use href="#i-download"/></svg><span class="lbl">Download PDF</span></button>
+    </header>
+  </div>
+
+  <div class="pv-grid">
+    <div class="pv-card">
+      <h3>On phone or tablet</h3>
+      <p class="lead">Tap Share → the system share sheet opens with the PDF attached. Works with WhatsApp, Mail, AirDrop, Drive — whatever is installed.</p>
+      <div class="pv-phone">
+        <div class="pv-screen">
+          <div class="pv-paper"></div>
+          <div class="pv-dim"></div>
+          <div class="pv-sheet">
+            <div class="pv-grab"></div>
+            <div class="pv-sheet-head"><span class="t">Share invoice</span><span class="pv-x">✕</span></div>
+            <div class="pv-file">
+              <div class="ic">PDF</div>
+              <div>
+                <div class="nm">INV-0012-Zenith-Retail-2026-11-28.pdf</div>
+                <div class="meta">214 KB · PDF document</div>
+              </div>
+            </div>
+            <div class="pv-targets">
+              <div class="pv-target"><span class="b c-wa">WA</span>WhatsApp</div>
+              <div class="pv-target"><span class="b c-mail"><svg><use href="#i-mail"/></svg></span>Mail</div>
+              <div class="pv-target"><span class="b c-msg"><svg><use href="#i-chat"/></svg></span>Messages</div>
+              <div class="pv-target"><span class="b c-drive"><svg><use href="#i-tri"/></svg></span>Drive</div>
+              <div class="pv-target"><span class="b c-copy"><svg><use href="#i-link"/></svg></span>Copy</div>
+              <div class="pv-target"><span class="b c-more"><svg><use href="#i-dots"/></svg></span>More</div>
+            </div>
+            <button class="pv-cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <ul class="pv-bullets">
+        <li><span class="n">1</span>Uses <b>navigator.share</b> with the PDF file — no server, no upload.</li>
+        <li><span class="n">2</span>Cancelling the sheet does nothing; the invoice stays as it is.</li>
+      </ul>
+    </div>
+
+    <div class="pv-card">
+      <h3>On desktop</h3>
+      <p class="lead">Most desktop browsers can’t attach files to the share sheet. In that case the button quietly downloads the PDF — right where Download PDF puts it.</p>
+      <div class="pv-window">
+        <div class="pv-chrome">
+          <span class="pv-dot" style="background:#e0665a"></span>
+          <span class="pv-dot" style="background:#e8b64c"></span>
+          <span class="pv-dot" style="background:#7cbf74"></span>
+          <div class="pv-url">https://invoice.apptester402.workers.dev/</div>
+        </div>
+        <div class="pv-body">
+          <div class="pv-paper"></div>
+          <div class="pv-toast"><span class="tick">✓</span>Sharing isn’t available in this browser — PDF downloaded instead</div>
+        </div>
+      </div>
+      <ul class="pv-bullets">
+        <li><span class="n">3</span>Fallback keeps the filename <b>INV-0012-Zenith-Retail-2026-11-28.pdf</b>.</li>
+        <li><span class="n">4</span>A toast confirms it, exactly like the Download button today.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pv-note">
+    <b>Why not a link?</b> A “viewable link” would mean uploading the invoice to a server, which breaks the promise at the top of the app. Sharing the PDF file itself keeps everything local — the only copy that moves is the one you choose to send, through the app you pick.
+  </div>
+</div>
+</body>
+</html>
