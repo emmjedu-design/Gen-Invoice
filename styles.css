@@ -535,3 +535,7 @@ body.mode-receipt #btnDesign{display:none!important}
   .appbar .btn .lbl{display:none}
   .appbar .btn{padding:0 10px}
 }
+@media(max-width:560px){
+  .brand{min-width:0;overflow:hidden}
+  .brand-div,.brand-name{display:none}
+}

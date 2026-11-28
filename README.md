@@ -17,6 +17,7 @@ invoices are stored on your device.
 - **Auto-save** plus a **My invoices** history (open, duplicate, delete)
 - **Business profiles** and **customers** for reuse
 - **PDF download** and **Print** (vector output via the browser print dialog)
+- **Share** the PDF through your device's share sheet (WhatsApp, Mail, AirDrop…); browsers without file sharing download it instead
 - **Backup / Import** as a JSON file
 
 ## How to use

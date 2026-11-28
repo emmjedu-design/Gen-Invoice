@@ -1250,19 +1250,17 @@ function pdfFileName() {
   return [base + kind, who, date].filter(Boolean).join('-') + '.pdf';
 }
 
-async function downloadPdf() {
-  if (!window.html2canvas || !window.jspdf) { toast('PDF tools not loaded — reload the page and retry.'); return; }
+async function buildPdf() {
+  if (!window.html2canvas || !window.jspdf) throw new Error('pdf-tools');
   if (ui.design) setDesign(false);
-  if (!mounted.length) return;
-  busy(true, 'Preparing pages…');
+  if (!mounted.length) return null;
+  await document.fonts.ready;
+  const root = el('div');
+  root.id = 'exportRoot';
+  document.body.append(root);
   try {
-    await document.fonts.ready;
-    const root = el('div');
-    root.id = 'exportRoot';
-    document.body.append(root);
-    const sheets = mounted.map(m => m.sheet);
-    const clones = sheets.map(s => {
-      const c = s.cloneNode(true);
+    const clones = mounted.map(m => {
+      const c = m.sheet.cloneNode(true);
       c.style.transform = 'none';
       c.style.position = 'relative';
       c.style.boxShadow = 'none';
@@ -1283,12 +1281,56 @@ async function downloadPdf() {
       else pdf.addPage(fmt);
       pdf.addImage(img, 'JPEG', 0, 0, fmt[0], fmt[1]);
     }
+    return { pdf, name: pdfFileName() };
+  } finally {
     root.remove();
-    pdf.save(pdfFileName());
+  }
+}
+
+async function downloadPdf() {
+  busy(true, 'Preparing pages…');
+  try {
+    const res = await buildPdf();
+    if (!res) return;
+    res.pdf.save(res.name);
     toast('PDF downloaded');
   } catch (e) {
     console.error(e);
-    toast('Could not create the PDF — please try again.');
+    toast(e.message === 'pdf-tools' ? 'PDF tools not loaded — reload the page and retry.' : 'Could not create the PDF — please try again.');
+  } finally {
+    busy(false);
+  }
+}
+
+function shareText() {
+  const kind = doc.type === 'receipt' ? 'Receipt' : 'Invoice';
+  const no = String(doc.number || '').trim();
+  const who = String(doc.customer?.name || '').trim();
+  return [kind, no, who && `for ${who}`].filter(Boolean).join(' ');
+}
+
+async function sharePdf() {
+  busy(true, 'Preparing PDF…');
+  try {
+    const res = await buildPdf();
+    if (!res) return;
+    const file = new File([res.pdf.output('blob')], res.name, { type: 'application/pdf', lastModified: Date.now() });
+    busy(false);
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: `CeejLux · ${shareText()}`, text: shareText() });
+        toast('Shared');
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        console.warn(e);
+      }
+    }
+    res.pdf.save(res.name);
+    toast('Sharing isn’t available in this browser — PDF downloaded instead');
+  } catch (e) {
+    console.error(e);
+    toast(e.message === 'pdf-tools' ? 'PDF tools not loaded — reload the page and retry.' : 'Could not create the PDF — please try again.');
   } finally {
     busy(false);
   }
@@ -1826,6 +1868,7 @@ function bindEvents() {
     toast('Invoice cleared');
   };
   $('#btnPrint').onclick = printDoc;
+  $('#btnShare').onclick = sharePdf;
   $('#btnPdf').onclick = downloadPdf;
   $('#btnExport').onclick = exportJson;
   $('#btnImport').onclick = () => $('#fileImport').click();
