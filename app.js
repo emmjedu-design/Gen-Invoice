@@ -117,9 +117,9 @@ function idbAll() {
 }
 
 /* ============================= state ============================= */
-let S = { businessId: '', profiles: [], customers: [], templates: [], signatures: [], docs: [] };
+let S = { businessId: '', profiles: [], customers: [], templates: [], signatures: [], docs: [], lastBackupAt: null };
 let doc = null;
-const ui = { design: false, sampleDismissed: false };
+const ui = { design: false, sampleDismissed: false, invQuery: '', invStatus: '' };
 let mounted = [];
 let drawerOpen = false;
 let saveTimer = null, previewTimer = null;
@@ -154,7 +154,7 @@ function seedData() {
     address1: '12 Adeola Odeku Street', address2: 'Victoria Island, Lagos', phone: '+234 801 234 5678',
     email: 'hello@adebayosons.ng', tin: '23456789-0001', rc: 'RC 1234567', letterheadId: null, logoId: null, lhFit: 'cover',
   };
-  S.profiles = [profile]; S.businessId = bid; S.customers = []; S.templates = []; S.signatures = []; S.docs = [];
+  S.profiles = [profile]; S.businessId = bid; S.customers = []; S.templates = []; S.signatures = []; S.docs = []; S.lastBackupAt = null;
   doc = blankDoc(true);
   doc.customer = { name: 'Lagos Interiors Ltd', address1: '45 Adebayo Doherty Road', address2: 'Lekki Phase 1, Lagos', phone: '+234 802 555 0101', email: 'accounts@lagosinteriors.ng' };
   doc.number = 'INV-0001';
@@ -230,7 +230,7 @@ function upsertDoc() {
 function saveNow() {
   if (doc) upsertDoc();
   writeLS(LS.cur, doc);
-  writeLS(LS.set, { businessId: S.businessId, profiles: S.profiles, customers: S.customers, templates: S.templates, signatures: S.signatures });
+  writeLS(LS.set, { businessId: S.businessId, profiles: S.profiles, customers: S.customers, templates: S.templates, signatures: S.signatures, lastBackupAt: S.lastBackupAt || null });
   writeLS(LS.docs, S.docs);
 }
 function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); }
@@ -607,17 +607,42 @@ function renderInvoicePreview() {
 }
 
 /* ============================= render: receipt ============================= */
+function receiptHeaderMarkup(p) {
+  const style = headerStyle();
+  const logo = p.logoId ? memImages.get(p.logoId) : '';
+  const name = esc(p.companyName || 'Your Company');
+  const phoneMail = [p.phone, p.email].filter(Boolean).map(esc).join(' · ');
+  const contact = [p.address1, p.address2, phoneMail].filter(Boolean).map(esc);
+  const tin = p.tin ? `TIN ${esc(p.tin)}` : '';
+  const img = logo ? `<img class="rc-logo" src="${logo}" alt="">` : '';
+  const contactLines = contact.length ? `<div class="rc-h-cont">${contact.join('<br>')}</div>` : '';
+  if (style === 'minimal') {
+    return `<div class="rc-head rc-h-min">
+      <div class="rc-h-row">${img}<div class="rc-h-name">${name}</div></div>
+      ${contactLines}
+      ${tin ? `<div class="rc-h-cont">${tin}</div>` : ''}
+    </div><div class="rc-h-rule"></div>`;
+  }
+  if (style === 'band') {
+    return `<div class="rc-head rc-h-band">
+      ${logo ? `<div class="rc-logo-chip">${img}</div>` : ''}
+      <div class="rc-h-name">${name}</div>
+      ${contactLines}
+      ${tin ? `<div class="rc-h-cont">${tin}</div>` : ''}
+    </div>`;
+  }
+  return `<div class="rc-head rc-h-center">
+    ${img}
+    <div class="rc-h-name">${name}</div>
+    ${contactLines}
+    ${tin ? `<div class="rc-h-cont">${tin}</div>` : ''}
+  </div>`;
+}
+
 function receiptMarkup(compact) {
   const d = doc, o = d.receiptOpts || {}, p = biz(), T = totalsOf(d);
   const L = [];
-  if (o.business) {
-    L.push(`<div class="c b lg">${esc(p.companyName || 'Your Company')}</div>`);
-    if (p.address1) L.push(`<div class="c mut">${esc(p.address1)}</div>`);
-    if (p.address2) L.push(`<div class="c mut">${esc(p.address2)}</div>`);
-    const contact = [p.phone, p.email].filter(Boolean).map(esc).join(' · ');
-    if (contact) L.push(`<div class="c mut">${contact}</div>`);
-    if (p.tin) L.push(`<div class="c mut">TIN ${esc(p.tin)}</div>`);
-  }
+  if (o.business) L.push(receiptHeaderMarkup(p));
   L.push('<hr>');
   L.push(`<div class="line"><span>${d.type === 'receipt' ? 'Receipt' : 'Invoice'} no.</span><b>${esc(d.number || '—')}</b></div>`);
   L.push(`<div class="line"><span>Date</span><span>${esc(fmtDate(d.issueDate))}</span></div>`);
@@ -755,6 +780,7 @@ function syncDesignControls() {
   $('#selFont').value = doc.design.font || 'georgia';
   $('#selTable').value = doc.design.table || 'minimal';
   $('#selHeader').value = headerStyle();
+  $('#selHeaderRc').value = headerStyle();
   $('#inpAccent').value = doc.design.accent || '#b99a4b';
   const m = doc.design.margins || { top: 36, x: 16 };
   $('#inpMarginTop').value = m.top; $('#mTopLbl').textContent = Math.round(m.top) + ' mm';
@@ -771,9 +797,19 @@ function renderInvoicesList() {
   const list = $('#invoicesList');
   if (!S.docs.length) {
     list.innerHTML = '<div class="empty-inv">No saved invoices yet. This one saves automatically as you type.</div>';
+    renderBackupNudge();
     return;
   }
-  list.innerHTML = S.docs.map(d => {
+  const q = ui.invQuery.trim().toLowerCase();
+  const st = ui.invStatus;
+  const rows = S.docs.filter(d => {
+    if (st && (d.status || 'Draft') !== st) return false;
+    if (!q) return true;
+    const hay = [d.number, d.customerName, d.type === 'receipt' ? 'receipt' : 'invoice', ...(d.doc?.items || []).map(i => i.desc)];
+    return hay.some(v => String(v || '').toLowerCase().includes(q));
+  });
+  if (!rows.length) list.innerHTML = '<div class="empty-inv">No invoices match this search or status.</div>';
+  else list.innerHTML = rows.map(d => {
     const sym = (CURRENCIES[d.currency] || CURRENCIES.NGN).symbol;
     return `<div class="inv-card ${d.id === doc.id ? 'current' : ''}" data-open="${d.id}">
       <div class="inv-line1"><span class="inv-no">${esc(d.number || '—')}</span><span class="inv-amt">${sym}${compactMoney(d.total)}</span></div>
@@ -785,6 +821,20 @@ function renderInvoicesList() {
       </div>
     </div>`;
   }).join('');
+  renderBackupNudge();
+}
+
+function renderBackupNudge() {
+  const n = $('#backupNote');
+  if (!n) return;
+  let txt;
+  if (!S.lastBackupAt) txt = 'No backup yet — export one to keep invoices safe.';
+  else {
+    const days = Math.floor((Date.now() - S.lastBackupAt) / 86400000);
+    txt = days <= 0 ? 'Backed up today.' : days === 1 ? 'Backed up yesterday.' : `Last backup ${days} days ago.`;
+  }
+  n.textContent = txt;
+  n.classList.toggle('warn', !S.lastBackupAt);
 }
 
 async function openDoc(id) {
@@ -1191,6 +1241,15 @@ function toast(msg) {
   toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
 }
 
+function pdfFileName() {
+  const slug = v => String(v || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 48);
+  const base = slug(doc.number) || 'invoice';
+  const who = slug(doc.customer?.name);
+  const kind = doc.type === 'receipt' ? '-receipt' : '';
+  const date = String(doc.issueDate || todayISO()).slice(0, 10);
+  return [base + kind, who, date].filter(Boolean).join('-') + '.pdf';
+}
+
 async function downloadPdf() {
   if (!window.html2canvas || !window.jspdf) { toast('PDF tools not loaded — reload the page and retry.'); return; }
   if (ui.design) setDesign(false);
@@ -1225,8 +1284,7 @@ async function downloadPdf() {
       pdf.addImage(img, 'JPEG', 0, 0, fmt[0], fmt[1]);
     }
     root.remove();
-    const name = String(doc.number || 'invoice').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'invoice';
-    pdf.save(`${name}${doc.type === 'receipt' ? '-receipt' : ''}.pdf`);
+    pdf.save(pdfFileName());
     toast('PDF downloaded');
   } catch (e) {
     console.error(e);
@@ -1261,6 +1319,9 @@ function exportJson() {
   a.download = `ceejlux-backup-${todayISO()}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  S.lastBackupAt = Date.now();
+  saveNow();
+  renderBackupNudge();
   toast('Backup downloaded');
 }
 
@@ -1282,6 +1343,7 @@ async function importJson(file) {
     S.templates = s.templates || [];
     S.signatures = s.signatures || [];
     S.docs = data.docs || [];
+    S.lastBackupAt = null;
     doc = normalizeDoc(data.current || blankDoc(false));
     doc.sample = false;
     if (!S.profiles.length) seedData();
@@ -1309,6 +1371,7 @@ function refreshEverything() {
   renderSavedSigs();
   renderPreview();
   updateInvoiceCount();
+  renderBackupNudge();
   if (ui.design && doc.type === 'receipt') setDesign(false);
 }
 
@@ -1453,6 +1516,7 @@ function bindEvents() {
   $('#selFont').onchange = e => { doc.design.font = e.target.value; customDesign(); };
   $('#selTable').onchange = e => { doc.design.table = e.target.value; customDesign(); };
   $('#selHeader').onchange = e => { doc.design.header = e.target.value; customDesign(); };
+  $('#selHeaderRc').onchange = e => { doc.design.header = e.target.value; syncDesignControls(); renderPreview(); scheduleSave(); };
   $('#inpAccent').oninput = e => { doc.design.accent = e.target.value; customDesign(); };
   $('#selTemplate').onchange = applyTemplate;
   $('#btnSaveTemplate').onclick = saveTemplate;
@@ -1736,6 +1800,15 @@ function bindEvents() {
   $('#btnDrawerClose').onclick = closeDrawer;
   $('#drawerBackdrop').onclick = closeDrawer;
   $('#btnNewInvoice').onclick = newInvoice;
+  $('#invSearch').oninput = e => { ui.invQuery = e.target.value; renderInvoicesList(); };
+  $('#invFilters').addEventListener('click', e => {
+    const b = e.target.closest('[data-status]');
+    if (!b) return;
+    ui.invStatus = b.dataset.status;
+    $$('#invFilters .inv-filter').forEach(x => x.classList.toggle('active', x === b));
+    renderInvoicesList();
+  });
+  $('#btnBackupNow').onclick = exportJson;
   $('#invoicesList').addEventListener('click', e => {
     const dup = e.target.closest('[data-dup]');
     if (dup) { e.stopPropagation(); duplicateDoc(dup.dataset.dup); return; }
@@ -1807,6 +1880,9 @@ function waitRender() {
 
 /* ============================= boot ============================= */
 async function boot() {
+  if (navigator.storage && navigator.storage.persist) {
+    try { navigator.storage.persist().catch(() => {}); } catch (e) { /* ignore */ }
+  }
   try { db = await openDb(); } catch (e) { db = null; }
   if (db) {
     try { (await idbAll()).forEach(v => memImages.set(v.id, v.data)); } catch (e) { /* ignore */ }
@@ -1821,6 +1897,7 @@ async function boot() {
       templates: settings.templates || [],
       signatures: settings.signatures || [],
       docs: readLS(LS.docs) || [],
+      lastBackupAt: settings.lastBackupAt || null,
     };
   } else {
     seedData();

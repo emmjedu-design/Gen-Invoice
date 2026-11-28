@@ -416,6 +416,29 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 .rc-58 .lg{font-size:10.5px}
 .rc-58 .barcode{height:22px}
 
+/* receipt header styles */
+.rc .rc-head{margin:0 0 2px}
+.rc .rc-h-name{font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.3}
+.rc .rc-h-cont{color:#444;font-size:9.6px;line-height:1.45}
+.rc .rc-logo{display:block;max-height:34px;max-width:74%;object-fit:contain;margin:2px auto 5px;filter:grayscale(1) contrast(1.08)}
+.rc-h-center{text-align:center}
+.rc-h-min{text-align:left}
+.rc-h-min .rc-h-row{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.rc-h-min .rc-logo{margin:0;flex:none;max-height:27px;max-width:52%}
+.rc-h-min .rc-h-name{flex:1;min-width:0}
+.rc .rc-h-rule{border-top:1.4px solid #111;margin:4px 0 7px}
+.rc .rc-h-band{background:#111;color:#fff;text-align:center;padding:8px 8px 7px;margin:-9px -10px 7px}
+.rc .rc-h-band .rc-h-name{color:#fff}
+.rc .rc-h-band .rc-h-cont{color:#d9d9d9}
+.rc .rc-h-band .rc-logo-chip{display:inline-block;background:#fff;padding:2px 4px;border-radius:2px;margin-bottom:5px}
+.rc .rc-h-band .rc-logo{margin:0;max-height:30px;max-width:70%}
+.rc-58 .rc-h-name{font-size:10.8px}
+.rc-58 .rc-h-cont{font-size:8.6px}
+.rc-58 .rc-logo{max-height:26px}
+.rc-58 .rc-h-band{padding:6px 5px 5px;margin:-7px -7px 6px}
+.rc-58 .rc-h-band .rc-logo{max-height:20px}
+.rc-58 .rc-h-min .rc-logo{max-height:22px}
+
 /* ---------- DRAWER ---------- */
 .drawer-backdrop{position:fixed;inset:0;background:rgba(30,22,8,.34);z-index:60;backdrop-filter:blur(2px)}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--panel);z-index:61;display:flex;flex-direction:column;border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(30,22,8,.18);animation:slideIn .22s ease-out}
@@ -424,7 +447,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 .drawer-head h3{margin:0;font-family:var(--serif);font-size:19px;font-weight:600;color:var(--brown-900)}
 .drawer-head p{margin:3px 0 0;font-size:11.5px;color:var(--ink-3)}
 .drawer-actions{padding:12px 16px}
-.invoices-list{padding:0 16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.inv-tools{padding:0 16px 10px;display:flex;flex-direction:column;gap:8px}
+.inv-search{display:flex;align-items:center;gap:7px;height:34px;padding:0 9px;background:var(--card);border:1px solid var(--line);border-radius:8px;transition:border-color .12s,box-shadow .12s}
+.inv-search:focus-within{border-color:var(--gold-3);box-shadow:0 0 0 2px rgba(185,154,75,.14)}
+.inv-search svg{width:14px;height:14px;flex:none;color:var(--ink-4)}
+.inv-search input{flex:1;min-width:0;padding:0;border:0;outline:0;background:transparent;font:inherit;font-size:12px;color:var(--ink)}
+.inv-search input::placeholder{color:var(--ink-4)}
+.inv-search input::-webkit-search-cancel-button{cursor:pointer}
+.inv-filters{display:flex;flex-wrap:wrap;gap:5px}
+.inv-filter{padding:4px 9px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink-3);font:inherit;font-size:10.5px;cursor:pointer;transition:border-color .12s,color .12s,background .12s}
+.inv-filter:hover{border-color:var(--gold-3);color:var(--ink)}
+.inv-filter.active{background:var(--brown-900);border-color:var(--brown-900);color:#f6efdc}
+.invoices-list{padding:0 16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.drawer-backup{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 16px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:10.5px;color:var(--ink-3)}
+#backupNote{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#backupNote.warn{color:#9c3b2e}
+.drawer-backup .mini-btn{flex:none}
 .inv-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:border-color .12s,box-shadow .12s;position:relative}
 .inv-card:hover{border-color:var(--gold-3);box-shadow:var(--shadow)}
 .inv-card.current{border-color:var(--gold);box-shadow:0 0 0 2px rgba(185,154,75,.2)}

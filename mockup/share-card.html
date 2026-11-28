@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CeejLux Invoice Studio — share card</title>
+<link rel="stylesheet" href="../vendor/fonts.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #f2e9d6; }
+
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #f2e9d6; }
+
+  .left {
+    position: absolute; inset: 0 520px 0 0;
+    background:
+      radial-gradient(720px 520px at 92% -8%, rgba(185,154,75,.28), transparent 62%),
+      radial-gradient(560px 420px at 6% 108%, rgba(185,154,75,.16), transparent 60%),
+      linear-gradient(158deg, #4c3c1d 0%, #2f2512 52%, #241c0f 100%);
+    color: #f6efdc;
+    padding: 62px 60px 50px;
+    display: flex; flex-direction: column;
+  }
+  .left::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 1.5px;
+    background: linear-gradient(180deg, transparent, #b99a4b 22%, #b99a4b 78%, transparent);
+    opacity: .65;
+  }
+
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img { height: 46px; display: block; }
+  .brand .sep { width: 1px; height: 34px; background: rgba(246,239,220,.24); }
+  .brand .word { font-size: 10.5px; letter-spacing: .30em; text-transform: uppercase; color: #cdb98c; line-height: 1.5; }
+  .brand .word b { display: block; font-weight: 500; color: #f3e9d3; letter-spacing: .22em; }
+
+  h1 {
+    margin-top: 58px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 56px; line-height: 1.08; letter-spacing: -.012em; font-weight: 600;
+    max-width: 560px;
+  }
+  h1 em { font-style: italic; color: #e8c56b; }
+
+  .sub {
+    margin-top: 22px; max-width: 500px;
+    font-size: 19.5px; line-height: 1.52; color: #d8caab; font-weight: 400;
+  }
+
+  .pill {
+    margin-top: 28px; width: max-content; max-width: 100%;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 999px;
+    border: 1px solid rgba(232,197,107,.38);
+    background: rgba(246,239,220,.07);
+    font-size: 13.5px; letter-spacing: .015em; color: #f3e9d3;
+  }
+  .pill svg { width: 15px; height: 15px; flex: none; }
+
+  .feats { margin-top: 34px; display: flex; flex-direction: column; gap: 11px; }
+  .feats div { display: flex; align-items: center; gap: 11px; font-size: 13.5px; color: #d8caab; }
+  .feats .tick {
+    width: 15px; height: 15px; flex: none; border-radius: 50%;
+    border: 1px solid rgba(232,197,107,.55); position: relative;
+  }
+  .feats .tick::after {
+    content: ''; position: absolute; left: 4px; top: 3.5px; width: 6px; height: 3px;
+    border-left: 1.3px solid #e8c56b; border-bottom: 1.3px solid #e8c56b; transform: rotate(-45deg);
+  }
+
+  .foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .badges { display: flex; gap: 10px; }
+  .badges span {
+    font-size: 10.5px; letter-spacing: .19em; text-transform: uppercase;
+    color: #cdb98c; border: 1px solid rgba(205,185,140,.34);
+    padding: 8px 11px 7px; border-radius: 5px;
+  }
+  .credit { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: rgba(246,239,220,.45); }
+
+  /* right canvas */
+  .right {
+    position: absolute; inset: 0 0 0 680px;
+    background:
+      radial-gradient(640px 460px at 78% 14%, #fbf6ea, transparent 70%),
+      linear-gradient(172deg, #f6efdf, #ece0c8 88%);
+  }
+  .right::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(76,60,29,.055) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* invoice mock */
+  .doc {
+    position: absolute; top: 52px; left: 86px; width: 372px; min-height: 512px;
+    background: #fffdf8; border-radius: 3px;
+    transform: rotate(-3.4deg);
+    box-shadow: 0 34px 60px -28px rgba(42,33,16,.55), 0 4px 0 rgba(42,33,16,.04),
+                0 0 0 1px rgba(42,33,16,.06);
+    overflow: hidden;
+  }
+  .doc-band {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 18px 15px;
+    background: linear-gradient(180deg, #4c3c1d, #2a2110);
+    color: #f6efdc; position: relative;
+  }
+  .doc-band::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #b99a4b; }
+  .doc-mark {
+    width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center;
+    border: 1px solid #b99a4b; color: #ddc991; font-family: Georgia, serif; font-size: 13px; letter-spacing: .04em;
+  }
+  .doc-co { font-family: Georgia, serif; font-size: 15.5px; letter-spacing: .07em; font-weight: 600; line-height: 1.1; }
+  .doc-tag { margin-top: 3px; font-size: 5.6px; letter-spacing: .26em; color: #cdb98c; text-transform: uppercase; }
+
+  .doc-body { padding: 16px 18px 14px; }
+  .doc-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .doc-title { font-family: Georgia, serif; font-size: 25px; letter-spacing: .02em; color: #241c0f; font-weight: 600; }
+  .doc-title small { display: block; font-family: 'Inter', sans-serif; font-size: 5.4px; letter-spacing: .30em; color: #8a7a5c; text-transform: uppercase; margin-bottom: 2px; font-weight: 500; }
+  .doc-meta { text-align: right; font-size: 6.4px; line-height: 1.7; color: #4c3c1d; }
+  .doc-meta b { color: #241c0f; }
+  .doc-rule { height: 1px; background: #e2d8c1; margin: 10px 0 9px; }
+
+  .doc-bill { display: flex; justify-content: space-between; gap: 12px; font-size: 6.6px; line-height: 1.55; color: #4c3c1d; }
+  .doc-bill .lab { font-size: 5.2px; letter-spacing: .24em; text-transform: uppercase; color: #8a7a5c; margin-bottom: 2px; }
+  .doc-bill b { display: block; font-size: 7.6px; color: #241c0f; }
+
+  .doc-items { margin-top: 10px; }
+  .doc-th { display: flex; justify-content: space-between; font-size: 5.2px; letter-spacing: .22em; text-transform: uppercase; color: #8a7a5c; border-bottom: 1px solid #241c0f; padding-bottom: 4px; }
+  .doc-row { display: flex; justify-content: space-between; gap: 10px; padding: 6.5px 0; border-bottom: 1px solid #efe6d2; font-size: 7px; color: #241c0f; }
+  .doc-row .d { font-weight: 600; }
+  .doc-row .n { font-size: 5.6px; color: #8a7a5c; margin-top: 1px; }
+  .doc-row .amt { font-weight: 600; white-space: nowrap; }
+  .doc-row .qty { width: 52px; white-space: nowrap; color: #4c3c1d; }
+
+  .doc-totals { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 2.5px; font-size: 6.6px; color: #4c3c1d; }
+  .doc-totals .tr { display: flex; justify-content: space-between; width: 148px; }
+  .doc-total {
+    margin-top: 3px; width: 172px; display: flex; justify-content: space-between;
+    background: #4c3c1d; color: #f6efdc; padding: 6px 9px; border-radius: 2px;
+    font-size: 7px; letter-spacing: .10em; text-transform: uppercase;
+  }
+  .doc-total b { color: #e8c56b; font-size: 8.6px; letter-spacing: .02em; }
+
+  .doc-sign { margin-top: 16px; display: flex; justify-content: flex-end; }
+  .doc-sign .sig { width: 132px; text-align: center; }
+  .doc-sign .script { font-family: 'Great Vibes', cursive; font-size: 26px; line-height: .8; color: #241c0f; padding-bottom: 4px; border-bottom: 1px solid #8a7a5c; }
+  .doc-sign .cap { margin-top: 3px; font-size: 5.2px; color: #6b5b3e; }
+
+  .doc-foot { position: absolute; left: 18px; right: 18px; bottom: 8px; display: flex; justify-content: flex-end; font-size: 5px; letter-spacing: .12em; text-transform: uppercase; color: #a4957a; }
+
+  /* receipt mock */
+  .receipt {
+    position: absolute; left: 28px; bottom: 34px; width: 156px;
+    background: #fffefb; transform: rotate(4.6deg);
+    box-shadow: 0 22px 38px -20px rgba(42,33,16,.5), 0 0 0 1px rgba(42,33,16,.08);
+    font-family: 'Courier New', ui-monospace, monospace; color: #111;
+    padding: 9px 9px 7px; z-index: 3;
+  }
+  .receipt .co { text-align: center; font-size: 8px; font-weight: 700; letter-spacing: .10em; }
+  .receipt .mut { text-align: center; font-size: 5.2px; color: #444; margin-top: 1px; }
+  .receipt hr { border: 0; border-top: 1px dashed #999; margin: 5px 0; }
+  .receipt .ln { display: flex; justify-content: space-between; font-size: 5.6px; line-height: 1.6; }
+  .receipt .ttl { display: flex; justify-content: space-between; font-size: 7px; font-weight: 700; margin-top: 3px; }
+  .receipt .bar { height: 16px; margin: 6px 2px 2px; background: repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 2.6px, #111 2.6px 3.4px, transparent 3.4px 5.4px); }
+  .receipt .no { text-align: center; font-size: 4.6px; color: #555; letter-spacing: .1em; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="left">
+      <div class="brand">
+        <img src="../ceejlux-logo.png" alt="CeejLux">
+        <div class="sep"></div>
+        <div class="word"><b>Invoice Studio</b>Invoices · Receipts · PDF</div>
+      </div>
+
+      <h1>Invoices &amp; receipts,<br><em>beautifully yours.</em></h1>
+      <p class="sub">Your letterhead, your logo, your signature — then a polished PDF in one click. A4, A5 and thermal.</p>
+
+      <div class="pill">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5.4a2.5 2.5 0 0 1 5 0V7"/></svg>
+        Local-only — files never leave your device
+      </div>
+
+      <div class="feats">
+        <div><span class="tick"></span>Your letterhead, logo and signature</div>
+        <div><span class="tick"></span>A4 &amp; A5 invoices, 80 / 58 mm receipts</div>
+        <div><span class="tick"></span>VAT, discounts, shipping and multi-currency</div>
+      </div>
+
+      <div class="foot">
+        <div class="badges"><span>PDF · one click</span><span>Print-ready</span><span>No sign-up</span></div>
+        <div class="credit">CeejLux · Emmanuel</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="doc">
+        <div class="doc-band">
+          <div class="doc-mark">A&amp;S</div>
+          <div>
+            <div class="doc-co">ADEBAYO &amp; SONS</div>
+            <div class="doc-tag">Trading Limited · Lagos</div>
+          </div>
+        </div>
+        <div class="doc-body">
+          <div class="doc-title-row">
+            <div class="doc-title"><small>Invoice</small>INVOICE</div>
+            <div class="doc-meta"><b>No. INV-0001</b><br>28 Nov 2026 · Due 12 Dec 2026</div>
+          </div>
+          <div class="doc-rule"></div>
+          <div class="doc-bill">
+            <div><div class="lab">Bill to</div><b>Lagos Interiors Ltd</b>45 Adeola Odeku Road<br>Lekki Phase 1, Lagos</div>
+            <div><div class="lab">Payment</div><b>Guaranty Trust Bank</b>0123456789<br>Adebayo &amp; Sons Ltd</div>
+          </div>
+          <div class="doc-items">
+            <div class="doc-th"><span>Description</span><span>Qty · Unit</span><span>Amount</span></div>
+            <div class="doc-row"><div><div class="d">Executive oak desk</div><div class="n">Custom finish requested</div></div><div class="qty">2 · set</div><div class="amt">₦240,000.00</div></div>
+            <div class="doc-row"><div><div class="d">Ergonomic task chair</div><div class="n">Mesh back, adjustable arms</div></div><div class="qty">4 · unit</div><div class="amt">₦160,000.00</div></div>
+            <div class="doc-row"><div><div class="d">Delivery &amp; assembly</div><div class="n">Lekki Phase 1, Lagos</div></div><div class="qty">1 · trip</div><div class="amt">₦80,000.00</div></div>
+          </div>
+          <div class="doc-totals">
+            <div class="tr"><span>Subtotal</span><span>₦480,000.00</span></div>
+            <div class="tr"><span>Discount (5%)</span><span>−₦24,000.00</span></div>
+            <div class="tr"><span>VAT (7.5%)</span><span>₦34,200.00</span></div>
+            <div class="doc-total"><span>Total</span><b>₦490,200.00</b></div>
+          </div>
+          <div class="doc-sign">
+            <div class="sig">
+              <div class="script">A. Adebayo</div>
+              <div class="cap">A. O. Adebayo · Managing Director</div>
+            </div>
+          </div>
+        </div>
+        <div class="doc-foot"><span>Page 1 of 1</span></div>
+      </div>
+
+      <div class="receipt">
+        <div class="co">ADEBAYO &amp; SONS</div>
+        <div class="mut">12 Adeola Odeku Street</div>
+        <div class="mut">+234 801 234 5678</div>
+        <hr>
+        <div class="ln"><span>Receipt no.</span><b>INV-0001</b></div>
+        <div class="ln"><span>Date</span><span>28 Nov 2026</span></div>
+        <hr>
+        <div class="ln"><span>Executive oak desk</span><span>₦240,000</span></div>
+        <div class="ln"><span>Task chair × 4</span><span>₦160,000</span></div>
+        <div class="ln"><span>Delivery</span><span>₦80,000</span></div>
+        <hr>
+        <div class="ln"><span>Subtotal</span><span>₦480,000</span></div>
+        <div class="ln"><span>VAT 7.5%</span><span>₦34,200</span></div>
+        <div class="ttl"><span>TOTAL</span><span>₦490,200</span></div>
+        <div class="bar"></div>
+        <div class="no">INV-0001</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
