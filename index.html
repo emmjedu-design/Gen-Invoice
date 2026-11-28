@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CeejLux Invoice Studio</title>
+<link rel="icon" type="image/png" href="ceejlux-logo.png">
+<link rel="apple-touch-icon" href="ceejlux-logo.png">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0l3-3m-3 3L5 7M3 12v1.5h10V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-print" viewBox="0 0 16 16"><path d="M4.5 6V2.5h7V6M4 11.5H2.5V6h11v5.5H12M4.5 9.5h7v4h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 16 16"><circle cx="6" cy="4" r="1" fill="currentColor"/><circle cx="10" cy="4" r="1" fill="currentColor"/><circle cx="6" cy="8" r="1" fill="currentColor"/><circle cx="10" cy="8" r="1" fill="currentColor"/><circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="10" cy="12" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.8 8S4.3 3.8 8 3.8 14.2 8 14.2 8 11.7 12.2 8 12.2 1.8 8 1.8 8z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.2h5.8l.6-8.2M6.8 7v3.5M9.2 7v3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 16 16"><path d="M11.3 2.6a1.6 1.6 0 0 1 2.2 2.2L5.8 12.5 2.5 13.5l1-3.3 7.8-7.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.5V3m0 0L4.8 6.2M8 3l3.2 3.2M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.3" y="7" width="9.4" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.4a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.2h11M7 6.2V13.5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2.5h5.2L12.5 6v7.5H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.2 2.5V6h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10m0 0L9.5 4.5M13 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 16 16"><path d="M3.5 2.5h9v11l-2-1.2-2 1.2-2-1.2-2 1.2V2.5zM6 5.5h4M6 8h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="appbar">
+  <div class="brand">
+    <img src="ceejlux-logo.png" alt="CeejLux">
+    <div class="brand-div"></div>
+    <div>
+      <div class="brand-name">CeejLux Invoice Studio</div>
+      <div class="brand-sub">Invoices · Receipts · A4 / A5 / POS</div>
+    </div>
+  </div>
+  <div class="pill-private"><svg class="i"><use href="#i-lock"/></svg><span>Local-only · files never uploaded</span></div>
+  <div class="appbar-spacer"></div>
+  <button class="btn" id="btnInvoices"><svg><use href="#i-file"/></svg><span class="lbl">Invoices</span><span class="count" id="invoiceCount">1</span></button>
+  <button class="btn ghost" id="btnReset"><svg><use href="#i-reset"/></svg><span class="lbl">Reset</span></button>
+  <button class="btn" id="btnPrint"><svg><use href="#i-print"/></svg><span class="lbl">Print</span></button>
+  <button class="btn primary" id="btnPdf"><svg><use href="#i-download"/></svg><span class="lbl">Download PDF</span></button>
+</header>
+
+<main class="shell">
+  <aside class="panel" id="panel">
+
+    <!-- 1 FORMAT -->
+    <section class="card" id="cardFormat">
+      <div class="card-head" data-accordion>
+        <div class="card-num">1</div><div class="card-title">Format</div>
+        <div class="card-sum" id="sumFormat">Invoice · A4</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="seg" id="segFormat">
+          <button id="segInvoice" class="active"><svg><use href="#i-file"/></svg>Invoice</button>
+          <button id="segReceipt"><svg><use href="#i-receipt"/></svg>Receipt</button>
+        </div>
+        <div class="chips" id="chipsInvoice">
+          <button class="chip active" data-paper="A4">A4 · 210×297</button>
+          <button class="chip" data-paper="A5">A5 · 148×210</button>
+        </div>
+        <div class="chips" id="chipsReceipt" hidden>
+          <button class="chip active" data-paper="80">80 mm · POS</button>
+          <button class="chip" data-paper="58">58 mm · handheld</button>
+        </div>
+        <div class="hint">Invoices print on A4 or A5. Receipts reuse the same data in a thermal layout.</div>
+      </div>
+    </section>
+
+    <!-- 2 RECEIPT OPTIONS (receipt mode only) -->
+    <section class="card receipt-only" id="cardReceipt" hidden>
+      <div class="card-head" data-accordion>
+        <div class="card-num">2</div><div class="card-title">Receipt options</div>
+        <div class="card-sum" id="sumReceipt">80 mm</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <label class="toggle-row"><span>Business name</span><input type="checkbox" class="switch" id="roBusiness"></label>
+        <label class="toggle-row"><span>Line items</span><input type="checkbox" class="switch" id="roItems"></label>
+        <label class="toggle-row"><span>VAT &amp; discount</span><input type="checkbox" class="switch" id="roTax"></label>
+        <label class="toggle-row"><span>Payment method</span><input type="checkbox" class="switch" id="roPayment"></label>
+        <label class="toggle-row"><span>Thank-you note</span><input type="checkbox" class="switch" id="roThanks"></label>
+        <label class="toggle-row"><span>Barcode</span><input type="checkbox" class="switch" id="roBarcode"></label>
+        <div class="hint">Thermal receipts print in black &amp; white. Choose 80 mm (desk POS) or 58 mm (handheld).</div>
+      </div>
+    </section>
+
+    <!-- 3 DESIGN -->
+    <section class="card invoice-only" id="cardDesign">
+      <div class="card-head" data-accordion>
+        <div class="card-num">2</div><div class="card-title">Design</div>
+        <div class="card-sum" id="sumDesign">Studio Default</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="field"><label>Template</label>
+          <div class="row-inline">
+            <select id="selTemplate"></select>
+            <button class="icon-btn" id="btnDelTemplate" title="Delete template"><svg><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+        <button class="mini-btn full" id="btnEditDesign"><svg><use href="#i-layout"/></svg> Edit design</button>
+        <div class="hint" id="designHintText">Start from our template, drag blocks on the preview, change fonts and colours, then save it as your own template.</div>
+
+        <div class="design-controls" id="designControls" hidden>
+          <div class="field"><label>Header style</label>
+            <select id="selHeader">
+              <option value="band">Band — dark bar</option>
+              <option value="minimal">Minimal — line only</option>
+              <option value="center">Centred — classic</option>
+            </select>
+            <div class="micro" style="margin-top:4px">Shown when no letterhead image is used.</div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Font</label>
+              <select id="selFont">
+                <option value="georgia">Georgia</option>
+                <option value="times">Times New Roman</option>
+                <option value="inter">Inter (sans)</option>
+              </select>
+            </div>
+            <div class="field"><label>Table style</label>
+              <select id="selTable">
+                <option value="minimal">Minimal lines</option>
+                <option value="classic">Classic grid</option>
+                <option value="zebra">Zebra rows</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Top margin · <span id="mTopLbl">36 mm</span></label>
+              <input type="range" id="inpMarginTop" min="8" max="70" step="1" value="36">
+            </div>
+            <div class="field"><label>Side margin · <span id="mXLbl">16 mm</span></label>
+              <input type="range" id="inpMarginX" min="8" max="30" step="1" value="16">
+            </div>
+          </div>
+          <div class="row-inline">
+            <span class="micro">Accent</span>
+            <div class="swatches" id="accentRow"></div>
+            <input type="color" class="color-input" id="inpAccent" value="#b99a4b" title="Custom accent colour">
+          </div>
+          <div>
+            <div class="micro" style="margin-bottom:6px">Sections</div>
+            <div class="block-toggle-list" id="blockToggles"></div>
+          </div>
+          <div class="grid2">
+            <button class="mini-btn" id="btnSaveTemplate"><svg style="width:11px;height:11px"><use href="#i-copy"/></svg> Save as template</button>
+            <button class="mini-btn" id="btnResetLayout"><svg style="width:11px;height:11px"><use href="#i-reset"/></svg> Reset positions</button>
+          </div>
+          <div class="hint">Drag any block on the page. Positions snap to a 0.5% grid and are saved with this invoice.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 BUSINESS -->
+    <section class="card" id="cardBusiness">
+      <div class="card-head" data-accordion>
+        <div class="card-num">3</div><div class="card-title">Your business</div>
+        <div class="card-sum" id="sumBiz">Business profile</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="field"><label>Business profile</label>
+          <div class="row-inline">
+            <select id="selBusiness"></select>
+            <button class="icon-btn" id="btnNewBusiness" title="New profile"><svg><use href="#i-plus"/></svg></button>
+            <button class="icon-btn" id="btnDeleteBusiness" title="Delete profile"><svg><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+
+        <div class="lh-card" id="lhCard">
+          <div class="lh-thumb" id="lhThumb"><span>No<br>letterhead</span></div>
+          <div class="lh-meta">
+            <b id="lhTitle">Upload your letterhead</b>
+            <span id="lhMeta">A4 image · PNG or JPG · stays on this device</span>
+            <div class="row-gap">
+              <button class="mini-btn" id="btnLhPick"><svg><use href="#i-upload"/></svg> Upload</button>
+              <button class="mini-btn ghost" id="btnLhRemove" hidden>Remove</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="lhFile" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="field"><label>Letterhead fit</label>
+          <select id="selLhFit">
+            <option value="cover">Cover page (crop edges)</option>
+            <option value="fill">Fill / stretch to A4</option>
+            <option value="contain">Contain (no crop, may leave margins)</option>
+          </select>
+        </div>
+
+        <div class="logo-card">
+          <div class="logo-thumb" id="logoThumb"><span>No<br>logo</span></div>
+          <div class="lh-meta">
+            <b id="logoTitle">Upload your logo</b>
+            <span id="logoMeta">PNG or JPG · shown in the page header</span>
+            <div class="row-gap">
+              <button class="mini-btn" id="btnLogoPick"><svg><use href="#i-upload"/></svg> Upload</button>
+              <button class="mini-btn ghost" id="btnLogoRemove" hidden>Remove</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+
+        <div class="field"><label>Company name</label><input type="text" data-model="biz.companyName" placeholder="Your company name"></div>
+        <div class="field"><label>Address line 1</label><input type="text" data-model="biz.address1" placeholder="Street address"></div>
+        <div class="field"><label>Address line 2</label><input type="text" data-model="biz.address2" placeholder="City, Country"></div>
+        <div class="grid2">
+          <div class="field"><label>Phone</label><input type="text" data-model="biz.phone" placeholder="+234…"></div>
+          <div class="field"><label>Email</label><input type="text" data-model="biz.email" placeholder="hello@…"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>TIN</label><input type="text" data-model="biz.tin" placeholder="Optional"></div>
+          <div class="field"><label>RC number</label><input type="text" data-model="biz.rc" placeholder="Optional"></div>
+        </div>
+        <div class="hint with-icon"><svg><use href="#i-lock"/></svg>Letterheads and signatures are stored only in this browser.</div>
+      </div>
+    </section>
+
+    <!-- 5 BILL TO -->
+    <section class="card invoice-only" id="cardBill">
+      <div class="card-head" data-accordion>
+        <div class="card-num">4</div><div class="card-title">Bill to</div>
+        <div class="card-sum" id="sumBill">Customer</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="field"><label>Saved customer</label>
+          <div class="row-inline">
+            <select id="selCustomer"></select>
+            <button class="icon-btn" id="btnSaveCustomer" title="Save this customer"><svg><use href="#i-plus"/></svg></button>
+            <button class="icon-btn" id="btnDeleteCustomer" title="Delete customer"><svg><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+        <div class="field"><label>Customer name</label><input type="text" data-model="inv.customer.name" placeholder="Client or company name"></div>
+        <div class="field"><label>Address line 1</label><input type="text" data-model="inv.customer.address1" placeholder="Street address"></div>
+        <div class="field"><label>Address line 2</label><input type="text" data-model="inv.customer.address2" placeholder="City, Country"></div>
+        <div class="grid2">
+          <div class="field"><label>Phone</label><input type="text" data-model="inv.customer.phone" placeholder="Optional"></div>
+          <div class="field"><label>Email</label><input type="text" data-model="inv.customer.email" placeholder="Optional"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 DETAILS -->
+    <section class="card" id="cardDetails">
+      <div class="card-head" data-accordion>
+        <div class="card-num">5</div><div class="card-title">Details</div>
+        <div class="card-sum" id="sumDetails">INV-0001</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="grid2">
+          <div class="field"><label>Invoice no.</label><input type="text" data-model="inv.number"></div>
+          <div class="field"><label>PO reference</label><input type="text" data-model="inv.poRef" placeholder="Optional"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Issue date</label><input type="date" data-model="inv.issueDate"></div>
+          <div class="field"><label>Due date</label><input type="date" data-model="inv.dueDate"></div>
+        </div>
+        <div class="field"><label>Status</label>
+          <div class="seg status-seg" id="statusSeg">
+            <button data-status="Draft">Draft</button>
+            <button data-status="Sent">Sent</button>
+            <button data-status="Unpaid" class="active">Unpaid</button>
+            <button data-status="Paid">Paid</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Currency</label>
+            <select id="selCurrency">
+              <option value="NGN">NGN · Naira (₦)</option>
+              <option value="USD">USD · Dollar ($)</option>
+              <option value="GBP">GBP · Pound (£)</option>
+              <option value="EUR">EUR · Euro (€)</option>
+            </select>
+          </div>
+          <div class="field"><label>Show status on PDF</label>
+            <label class="checkline"><input type="checkbox" id="chkShowStatus" checked><span>Show status chip</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 ITEMS -->
+    <section class="card" id="cardItems">
+      <div class="card-head" data-accordion>
+        <div class="card-num">6</div><div class="card-title">Items</div>
+        <div class="card-sum" id="sumItems">0 items</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div id="itemsEditor" class="items-editor"></div>
+        <button class="add-item" id="btnAddItem"><svg><use href="#i-plus"/></svg>Add item</button>
+        <div class="items-sum"><span id="itemsCount">0 items</span><b id="itemsSubtotal">₦0</b></div>
+      </div>
+    </section>
+
+    <!-- 8 TAX & DISCOUNT -->
+    <section class="card" id="cardTax">
+      <div class="card-head" data-accordion>
+        <div class="card-num">7</div><div class="card-title">Tax &amp; discount</div>
+        <div class="card-sum" id="sumTax">VAT 7.5%</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="grid2">
+          <div class="field"><label>Tax label</label><input type="text" data-model="inv.taxLabel" placeholder="VAT"></div>
+          <div class="field"><label>Tax rate (%)</label><input type="number" step="0.01" min="0" data-model="inv.taxRate" data-num></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Discount type</label>
+            <select data-model="inv.discountType">
+              <option value="percent">Percentage</option>
+              <option value="amount">Fixed amount</option>
+            </select>
+          </div>
+          <div class="field"><label>Discount value</label><input type="number" step="0.01" min="0" data-model="inv.discountValue" data-num></div>
+        </div>
+        <div class="field"><label>Shipping / delivery</label><input type="number" step="0.01" min="0" data-model="inv.shipping" data-num placeholder="0.00"></div>
+        <div class="hint">Tax is calculated on the subtotal after discount. Shipping is added after tax.</div>
+      </div>
+    </section>
+
+    <!-- 9 PAYMENT -->
+    <section class="card" id="cardPay">
+      <div class="card-head" data-accordion>
+        <div class="card-num">8</div><div class="card-title">Payment &amp; bank</div>
+        <div class="card-sum" id="sumPay">Bank details</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="grid2">
+          <div class="field"><label>Bank name</label><input type="text" data-model="inv.bank.bankName" placeholder="e.g. GTBank"></div>
+          <div class="field"><label>Account number</label><input type="text" data-model="inv.bank.accountNo" placeholder="0123456789"></div>
+        </div>
+        <div class="field"><label>Account name</label><input type="text" data-model="inv.bank.accountName" placeholder="Account holder"></div>
+        <div class="field"><label>Payment terms</label><textarea rows="2" data-model="inv.terms" placeholder="e.g. Payment due within 14 days of issue."></textarea></div>
+        <div class="field"><label>Notes / thank you</label><textarea rows="2" data-model="inv.notes" placeholder="e.g. Thank you for your business."></textarea></div>
+      </div>
+    </section>
+
+    <!-- 10 SIGNATURE -->
+    <section class="card invoice-only" id="cardSig">
+      <div class="card-head" data-accordion>
+        <div class="card-num">9</div><div class="card-title">Signature</div>
+        <div class="card-sum" id="sumSig">Not added</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="sig-tabs" id="sigTabs">
+          <button class="active" data-sigtab="draw"><svg><use href="#i-pen"/></svg>Draw</button>
+          <button data-sigtab="type">Type</button>
+          <button data-sigtab="upload"><svg><use href="#i-upload"/></svg>Upload</button>
+        </div>
+
+        <div data-sigpanel="draw">
+          <div class="sig-canvas-wrap">
+            <canvas id="sigCanvas" width="640" height="220"></canvas>
+            <div class="sig-canvas-actions">
+              <button class="icon-btn sm" id="btnSigUndo" title="Undo"><svg><use href="#i-reset"/></svg></button>
+              <button class="icon-btn sm" id="btnSigClear" title="Clear"><svg><use href="#i-x"/></svg></button>
+            </div>
+          </div>
+          <div class="hint">Sign with your mouse, trackpad or finger, then tap <b>Use signature</b>.</div>
+          <button class="mini-btn full" id="btnSigSave"><svg><use href="#i-check"/></svg> Use signature</button>
+        </div>
+
+        <div data-sigpanel="type" hidden>
+          <div class="field"><label>Name to sign</label><input type="text" id="inpSigType" placeholder="e.g. A. O. Adebayo"></div>
+          <div class="sig-type-preview" id="sigTypePreview">A. Adebayo</div>
+          <button class="mini-btn full" id="btnUseTyped"><svg><use href="#i-check"/></svg> Use typed signature</button>
+        </div>
+
+        <div data-sigpanel="upload" hidden>
+          <label class="upload-zone" id="sigUploadZone">
+            <svg><use href="#i-upload"/></svg>
+            <b>Upload signature or stamp</b>
+            <span>PNG or JPG · white background is removed</span>
+            <input type="file" id="sigUpload" accept="image/png,image/jpeg,image/webp" hidden>
+          </label>
+        </div>
+
+        <div>
+          <div class="micro" style="margin-bottom:5px">Saved signatures</div>
+          <div class="sig-saved" id="savedSigs"></div>
+        </div>
+
+        <label class="toggle-row"><span>Show on invoice</span><input type="checkbox" class="switch" id="chkSigVisible" checked></label>
+        <div class="field"><label>Caption</label><input type="text" data-model="inv.signature.caption" placeholder="e.g. A. O. Adebayo · Managing Director"></div>
+        <div class="field"><label>Signature width · <span id="sigWidthLbl">62 mm</span></label>
+          <input type="range" id="inpSigWidth" min="15" max="45" step="1" value="29">
+        </div>
+        <div class="pos-row"><span class="codechip" id="sigPos">X 132 mm · Y 251 mm</span><button class="mini-btn" id="btnSigReset">Reset position</button></div>
+      </div>
+    </section>
+
+    <div class="panel-foot">
+      <button class="btn" id="btnExport"><svg><use href="#i-download"/></svg>Backup</button>
+      <button class="btn" id="btnImport"><svg><use href="#i-upload"/></svg>Import</button>
+    </div>
+    <div class="panel-ver">CeejLux Invoice Studio · all data stays on this device</div>
+    <input type="file" id="fileImport" accept="application/json" hidden>
+  </aside>
+
+  <!-- STAGE -->
+  <section class="stage">
+    <div class="stage-top">
+      <div class="live"><span class="dot"></span>Live preview</div>
+      <span class="paper-chip" id="paperLabel">A4 · 210 × 297 mm</span>
+      <span class="paper-chip pages-chip" id="pageChip" hidden>1 page</span>
+      <div class="spacer"></div>
+      <div class="seg mini" id="stageModeSeg">
+        <button id="btnPreview" class="active">Preview</button>
+        <button id="btnDesign"><svg><use href="#i-layout"/></svg>Design</button>
+      </div>
+    </div>
+
+    <div class="stage-canvas" id="stageCanvas">
+      <div class="pages-wrap" id="pagesWrap"><div class="pages" id="pages"></div></div>
+
+      <div class="sample-banner" id="sampleBanner">
+        <span><b>Sample invoice</b> — replace the details with your own, or start from blank.</span>
+        <button class="mini-btn light" id="btnStartBlank">Start blank</button>
+        <button class="icon-btn light" id="btnDismissSample" title="Dismiss"><svg><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="privacy-note"><svg><use href="#i-lock"/></svg>Everything stays on this device</div>
+      <div class="design-hint" id="designHint"><svg><use href="#i-grip"/></svg>Drag blocks to arrange · positions save automatically</div>
+    </div>
+  </section>
+</main>
+
+<!-- INVOICES DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="invoicesDrawer" hidden aria-label="My invoices">
+  <div class="drawer-head">
+    <div>
+      <h3>My invoices</h3>
+      <p>Saved automatically in this browser</p>
+    </div>
+    <button class="icon-btn" id="btnDrawerClose" title="Close"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-actions">
+    <button class="btn primary wide" id="btnNewInvoice"><svg><use href="#i-plus"/></svg>New invoice</button>
+  </div>
+  <div class="invoices-list" id="invoicesList"></div>
+</aside>
+
+<!-- BUSY -->
+<div class="busy" id="busy" hidden>
+  <div class="busy-card">
+    <div class="spinner"></div>
+    <b id="busyText">Rendering PDF…</b>
+    <span>This can take a few seconds.</span>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="vendor/html2canvas.min.js" defer></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

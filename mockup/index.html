@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CeejLux Invoice Studio — Design Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c1710;
+    --brown-950:#2a2110; --brown-900:#4c3c1d; --brown-800:#624d22; --brown-700:#7c622a; --brown-600:#9a7c35;
+    --gold-500:#b99a4b; --gold-400:#cbae63; --gold-300:#ddc991; --gold-200:#ecdfba; --gold-100:#f6efdc; --gold-50:#fbf7ec;
+    --bg:#f2ebdc; --paper:#fffdf8; --line:#e5d9c2; --muted:#8d7b60; --label:#9a8a6d;
+    --ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--ui);background:var(--bg);color:var(--brown-950);overflow:hidden;-webkit-font-smoothing:antialiased}
+  svg.i{width:14px;height:14px;flex:none}
+  button{font-family:var(--ui);cursor:pointer}
+
+  /* ============ APP BAR ============ */
+  .appbar{height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(255,253,248,.94);border-bottom:1px solid var(--line);position:relative;z-index:20}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand img{height:27px;width:auto;display:block}
+  .brand-div{width:1px;height:26px;background:var(--line)}
+  .brand-name{font-size:13.5px;font-weight:700;letter-spacing:.01em;color:var(--brown-950);line-height:1.15}
+  .brand-sub{font-size:10px;color:var(--muted);letter-spacing:.02em}
+  .pill-private{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:4px 9px;border:1px solid var(--gold-200);background:var(--gold-50);border-radius:999px;font-size:9.5px;font-weight:600;color:var(--brown-700);letter-spacing:.03em;white-space:nowrap}
+  .appbar-spacer{flex:1}
+  .btn{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fffdf8;color:var(--brown-800);font-size:12px;font-weight:600;transition:.15s}
+  .btn svg{width:13px;height:13px}
+  .btn:hover{border-color:var(--gold-300);background:var(--gold-50)}
+  .btn.primary{background:var(--brown-950);border-color:var(--brown-950);color:#faf6ec}
+  .btn.primary svg{color:var(--gold-300)}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.ghost:hover{color:var(--brown-800);background:var(--gold-50)}
+
+  /* ============ SHELL ============ */
+  .shell{display:grid;grid-template-columns:390px 1fr;height:calc(100vh - 60px);overflow:hidden}
+
+  /* ============ SIDEBAR ============ */
+  .panel{overflow-y:auto;padding:13px 13px 20px;display:flex;flex-direction:column;gap:9px;border-right:1px solid rgba(229,217,194,.8);scrollbar-width:thin;scrollbar-color:var(--gold-300) transparent}
+  .panel::-webkit-scrollbar{width:6px}
+  .panel::-webkit-scrollbar-thumb{background:var(--gold-300);border-radius:3px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(44,36,21,.03)}
+  .card-head{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(229,217,194,.7)}
+  .card-num{width:17px;height:17px;border-radius:50%;background:var(--gold-100);border:1px solid var(--gold-300);color:var(--brown-700);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .card-title{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brown-800);flex:1}
+  .card-sum{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .card-head svg.chev{width:12px;height:12px;color:var(--gold-500)}
+  .card-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px}
+  .card-body.tight{padding-top:9px}
+  .hint{font-size:9.5px;line-height:1.5;color:var(--label)}
+  .hint.with-icon{display:flex;gap:6px;align-items:flex-start}
+  .hint svg{width:12px;height:12px;flex:none;margin-top:1px;color:var(--gold-500)}
+
+  /* segmented */
+  .seg{display:flex;gap:3px;background:var(--gold-100);border:1px solid var(--gold-200);border-radius:9px;padding:3px}
+  .seg button{flex:1;height:27px;border:0;border-radius:6px;background:transparent;color:var(--brown-700);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px}
+  .seg button svg{width:12px;height:12px}
+  .seg button.active{background:var(--brown-900);color:#faf6ec;box-shadow:0 1px 2px rgba(44,36,21,.25)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:#fffdf8;color:var(--brown-700);border-radius:999px;padding:5px 10px;font-size:10px;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .chip .dot{width:5px;height:5px;border-radius:50%;background:var(--gold-300)}
+  .chip.active{border-color:var(--gold-500);background:var(--gold-100);color:var(--brown-800)}
+  .chip.active .dot{background:var(--gold-500)}
+
+  /* fields */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:8.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--label)}
+  .field input,.field select{width:100%;height:29px;border:1px solid #ddd0b8;border-radius:7px;background:#fff;padding:0 9px;font-family:var(--ui);font-size:11.5px;color:var(--ink);outline:none}
+  .field select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%239a8a6d' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:24px}
+  .field input:focus,.field select:focus{border-color:var(--gold-500);box-shadow:0 0 0 3px rgba(185,154,75,.14)}
+
+  /* letterhead minicard */
+  .lh-card{display:flex;gap:10px;align-items:center;padding:9px;border:1px dashed var(--gold-300);border-radius:9px;background:var(--gold-50)}
+  .lh-thumb{width:48px;height:62px;background:#fff;border:1px solid var(--line);flex:none;border-radius:2px;padding:5px;display:flex;flex-direction:column;gap:3px;box-shadow:0 1px 3px rgba(44,36,21,.08)}
+  .lh-thumb i{display:block;background:var(--brown-900);height:4px;width:100%}
+  .lh-thumb .t{height:2px;background:var(--gold-400)}
+  .lh-thumb .l{height:2px;background:#e3d8c2;width:70%}
+  .lh-thumb .e{flex:1}
+  .lh-card .meta{flex:1;min-width:0}
+  .lh-card .meta b{display:block;font-size:11px;font-weight:600;color:var(--brown-800)}
+  .lh-card .meta span{display:block;font-size:9px;color:var(--muted);margin-top:1px}
+  .mini-btn{height:24px;padding:0 9px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--brown-700);font-size:10px;font-weight:600;flex:none}
+
+  /* item rows */
+  .item-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid rgba(229,217,194,.8);border-radius:8px;background:#fff}
+  .item-row svg.grip{width:11px;height:11px;color:#cbbfa7;flex:none}
+  .item-row .it-main{flex:1;min-width:0}
+  .item-row .it-name{font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item-row .it-sub{font-size:9px;color:var(--muted);margin-top:1px}
+  .item-row .it-amt{font-size:10.5px;font-weight:600;color:var(--brown-800);white-space:nowrap}
+  .add-item{height:30px;border:1px dashed var(--gold-400);border-radius:8px;background:transparent;color:var(--brown-700);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px}
+  .add-item svg{width:12px;height:12px}
+  .items-sum{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);padding:0 2px}
+  .items-sum b{color:var(--brown-800)}
+
+  /* signature */
+  .sig-tabs{display:flex;gap:3px;background:var(--gold-100);border:1px solid var(--gold-200);border-radius:8px;padding:3px}
+  .sig-tabs button{flex:1;height:24px;border:0;border-radius:5px;background:transparent;color:var(--brown-700);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px}
+  .sig-tabs button svg{width:11px;height:11px}
+  .sig-tabs button.active{background:#fff;color:var(--brown-900);box-shadow:0 1px 2px rgba(44,36,21,.12)}
+  .sig-pad{position:relative;height:74px;border:1px solid var(--gold-200);border-radius:9px;background:#fffdf8 radial-gradient(#ecdfba 0.8px, transparent 0.8px);background-size:12px 12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sig-pad .script{font-family:'Great Vibes',cursive;font-size:38px;color:#1e2b52;transform:rotate(-3deg)}
+  .sig-pad .pad-actions{position:absolute;right:6px;top:5px;display:flex;gap:4px}
+  .sig-pad .pad-actions button{width:20px;height:20px;border-radius:5px;border:1px solid var(--line);background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center}
+  .sig-pad .pad-actions svg{width:10px;height:10px}
+  .sig-saved{display:flex;gap:6px}
+  .sig-saved .th{width:52px;height:34px;border:1px solid var(--gold-200);border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;font-family:'Great Vibes',cursive;font-size:21px;color:#1e2b52}
+  .sig-saved .add{width:34px;height:34px;border:1px dashed var(--gold-400);border-radius:7px;background:transparent;color:var(--brown-600);display:flex;align-items:center;justify-content:center}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}
+  .toggle-row span{font-size:10.5px;color:var(--brown-800);font-weight:500}
+  .switch{width:26px;height:15px;border-radius:999px;border:0;background:#ddd0b8;position:relative;flex:none;padding:0}
+  .switch::after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch.on{background:var(--brown-700)}
+  .switch.on::after{left:13px;background:var(--gold-100)}
+  .pos-row{display:flex;gap:6px;align-items:center;font-size:9.5px;color:var(--muted)}
+  .pos-row .codechip{border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px 7px;font-variant-numeric:tabular-nums}
+  .pos-row .mini-btn{margin-left:auto}
+
+  /* panel footer */
+  .panel-foot{display:flex;gap:6px;padding:2px 1px 0}
+  .panel-foot .btn{flex:1;justify-content:center;height:29px;font-size:10.5px}
+  .panel-ver{text-align:center;font-size:8.5px;color:#b3a58a;letter-spacing:.04em;padding-top:2px}
+
+  /* ============ STAGE ============ */
+  .stage{position:relative;display:flex;flex-direction:column;overflow:hidden;background-color:#ece4d3;background-image:radial-gradient(#d8c9a9 0.7px,transparent 0.7px);background-size:17px 17px}
+  .stage-top{height:46px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid rgba(229,217,194,.7);background:rgba(247,241,229,.82);backdrop-filter:blur(5px);position:relative;z-index:5}
+  .live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--brown-800)}
+  .live .dot{width:6px;height:6px;border-radius:50%;background:#6f8f4e;box-shadow:0 0 0 3px rgba(111,143,78,.15)}
+  .paper-chip{font-size:9.5px;font-weight:600;color:var(--brown-700);border:1px solid var(--gold-200);background:var(--gold-50);border-radius:999px;padding:4px 9px;letter-spacing:.03em}
+  .stage-top .spacer{flex:1}
+  .seg.mini{background:rgba(255,253,248,.75);border-color:var(--line);padding:2px}
+  .seg.mini button{height:24px;font-size:10px;padding:0 10px;flex:none;color:var(--muted)}
+  .seg.mini button.active{background:var(--brown-950);color:#faf6ec}
+  .seg.mini button svg{width:11px;height:11px}
+  .zoom{font-size:10px;color:var(--muted);border:1px solid var(--line);background:rgba(255,253,248,.7);border-radius:6px;padding:4px 8px;font-weight:600}
+
+  .stage-canvas{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:22px;min-height:0}
+  .stage-canvas.stage-receipt{display:none}
+  .paper-wrap{position:relative}
+  .a4-sheet{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;transform-origin:top left;box-shadow:0 24px 60px rgba(44,36,21,.22),0 3px 10px rgba(44,36,21,.10);color:#1c1710;font-family:Georgia,'Times New Roman','Segoe UI',serif}
+  .privacy-note{position:absolute;left:16px;bottom:12px;display:flex;align-items:center;gap:5px;font-size:9.5px;color:#a3927a}
+  .privacy-note svg{width:11px;height:11px}
+  .design-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(42,33,16,.92);color:#f6efdc;font-size:10px;font-weight:500;border-radius:999px;padding:6px 13px;display:none;align-items:center;gap:7px;letter-spacing:.02em;white-space:nowrap}
+  .design-hint svg{width:11px;height:11px;color:var(--gold-300)}
+
+  /* ============ INVOICE SHEET ============ */
+  .lh-band{position:absolute;top:0;left:0;right:0;height:7px;background:var(--brown-950)}
+  .lh-band::after{content:'';position:absolute;top:7px;left:0;right:0;height:1px;background:var(--gold-400)}
+  .lh-head{display:flex;align-items:flex-start;justify-content:space-between;padding:36px 56px 18px}
+  .lh-left{display:flex;align-items:center;gap:13px}
+  .lh-mark{width:46px;height:46px;border:1.5px solid var(--gold-500);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--brown-800);background:var(--gold-50)}
+  .lh-name{font-size:20px;font-weight:700;letter-spacing:.12em;color:var(--brown-950);line-height:1.1}
+  .lh-sub{font-size:7.5px;letter-spacing:.32em;color:var(--brown-600);margin-top:4px;font-family:var(--ui);font-weight:600}
+  .lh-right{text-align:right;font-family:var(--ui);font-size:8.5px;line-height:1.65;color:#6f614b}
+  .lh-rule{margin:0 56px;height:1px;background:#d9ccb2;position:relative}
+  .lh-rule span{position:absolute;left:0;top:-1px;height:2.5px;width:90px;background:var(--gold-500)}
+
+  .sheet-body{position:absolute;top:132px;left:56px;right:56px;bottom:78px}
+  .doc-title{display:flex;justify-content:space-between;align-items:flex-start}
+  .doc-title h1{font-size:33px;font-weight:400;letter-spacing:.10em;color:var(--brown-950);line-height:1}
+  .gold-dash{width:46px;height:3px;background:var(--gold-500);margin-top:9px}
+  .status-wrap{text-align:right}
+  .status-chip{display:inline-block;border:1px solid var(--gold-500);background:var(--gold-50);color:var(--brown-700);font-family:var(--ui);font-size:8px;font-weight:700;letter-spacing:.18em;padding:5px 11px 4px;border-radius:999px}
+  .status-due{font-family:var(--ui);font-size:8.5px;color:#8a7a60;margin-top:6px}
+
+  .bill-meta{display:flex;justify-content:space-between;gap:40px;margin-top:22px}
+  .bill{flex:1;min-width:0}
+  .micro{font-family:var(--ui);font-size:7.5px;font-weight:700;letter-spacing:.2em;color:var(--brown-600);text-transform:uppercase}
+  .bill-name{font-size:15px;font-weight:700;color:var(--ink);margin-top:7px}
+  .bill-lines{font-family:var(--ui);font-size:9.5px;line-height:1.6;color:#5f5546;margin-top:3px}
+  .meta{width:250px;flex:none;font-family:var(--ui)}
+  .meta-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid #eee3cf;font-size:8.5px}
+  .meta-row span{color:#94846b;letter-spacing:.06em}
+  .meta-row strong{font-weight:600;color:#332b1e;font-size:9.5px}
+
+  .items-table{width:100%;border-collapse:collapse;margin-top:26px;font-family:var(--ui)}
+  .items-table thead th{font-size:7.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#94846b;text-align:left;padding:0 0 7px;border-top:1.5px solid var(--brown-950);border-bottom:1px solid #c9bda6}
+  .items-table thead th.r{text-align:right}
+  .items-table thead th.c{text-align:center}
+  .items-table tbody td{padding:11px 0 10px;border-bottom:1px solid #eee3cf;vertical-align:top}
+  .it-desc{font-size:11.5px;font-weight:600;color:var(--ink)}
+  .it-note{font-size:8.5px;color:#8a7a60;margin-top:2px}
+  .items-table .num{font-size:10.5px;color:#332b1e;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .items-table .qty{font-size:10.5px;color:#332b1e;text-align:center;font-variant-numeric:tabular-nums}
+
+  .totals{display:flex;justify-content:space-between;gap:40px;margin-top:16px;font-family:var(--ui)}
+  .words{flex:1;font-size:9px;font-style:italic;line-height:1.6;color:#7c6d55;padding-top:26px}
+  .words b{display:block;font-style:normal;font-size:7.5px;letter-spacing:.16em;color:#94846b;margin-bottom:4px;font-weight:700}
+  .totals-box{width:262px;flex:none}
+  .t-row{display:flex;justify-content:space-between;font-size:9.5px;padding:4.5px 0;color:#5f5546}
+  .t-row span:last-child{font-variant-numeric:tabular-nums}
+  .t-row.disc span:last-child{color:var(--brown-700)}
+  .t-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:5px;padding-top:9px;border-top:1.5px solid var(--brown-950)}
+  .t-total span:first-child{font-size:8px;font-weight:700;letter-spacing:.16em;color:var(--brown-900)}
+  .t-total span:last-child{font-size:17px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .pay-card{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;margin-top:24px;padding:13px 16px 14px;background:var(--gold-50);border:1px solid #eee0c2;font-family:var(--ui)}
+  .pay-col .micro{margin-bottom:7px}
+  .pay-grid{display:grid;grid-template-columns:86px 1fr;row-gap:3px;font-size:8.5px;line-height:1.5}
+  .pay-grid span{color:#94846b}
+  .pay-grid b{font-weight:600;color:#332b1e}
+  .pay-note{font-size:9px;line-height:1.65;color:#5f5546}
+
+  .sig{position:absolute;right:0;bottom:2px;width:240px;text-align:center;font-family:var(--ui)}
+  .sig-script{font-family:'Great Vibes',cursive;font-size:36px;color:#1e2b52;transform:rotate(-3.5deg);line-height:1}
+  .sig-line{border-top:1px solid #1c1710;margin-top:6px;padding-top:5px}
+  .sig-name{font-size:8.5px;font-weight:700;letter-spacing:.14em;color:var(--ink)}
+  .sig-role{font-size:7.5px;color:#8a7a60;margin-top:2px;letter-spacing:.04em}
+
+  .sheet-footer{position:absolute;left:56px;right:56px;bottom:44px;display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #e5d9c2;font-family:var(--ui);font-size:7.5px;letter-spacing:.08em;color:#94846b}
+  .sheet-footer .pg{letter-spacing:.14em}
+  .sheet-credit{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-family:var(--ui);font-size:6.5px;letter-spacing:.08em;color:#b3a58a}
+
+  /* ============ DESIGN MODE ============ */
+  .block-tag,.block-toolbar,.handle{display:none}
+  body.mode-design .a4-sheet [data-block]:not(.sig){outline:1px dashed rgba(185,154,75,.65);outline-offset:6px;position:relative}
+  body.mode-design .a4-sheet [data-block]:not(.sig).selected{outline:1.5px solid var(--gold-500);outline-offset:6px}
+  body.mode-design .a4-sheet .block-tag{display:block;position:absolute;top:-14px;left:8px;background:var(--gold-100);border:1px solid var(--gold-400);color:var(--brown-700);font-family:var(--ui);font-size:7px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:3px;white-space:nowrap;z-index:4}
+  body.mode-design .a4-sheet .sheet-letterhead .block-tag{top:14px;left:14px}
+  body.mode-design .a4-sheet .selected .handle{display:block;position:absolute;width:8px;height:8px;background:#fff;border:1.5px solid var(--gold-500);border-radius:1px;z-index:5}
+  body.mode-design .a4-sheet .selected .h1{top:-10px;left:-10px}
+  body.mode-design .a4-sheet .selected .h2{top:-10px;right:-10px}
+  body.mode-design .a4-sheet .selected .h3{bottom:-10px;left:-10px}
+  body.mode-design .a4-sheet .selected .h4{bottom:-10px;right:-10px}
+  body.mode-design .a4-sheet .selected .block-toolbar{display:flex;position:absolute;top:-32px;right:0;background:var(--brown-950);border-radius:6px;padding:3px;gap:1px;z-index:6;box-shadow:0 4px 10px rgba(44,36,21,.3)}
+  body.mode-design .a4-sheet .block-toolbar button{width:22px;height:20px;border:0;border-radius:4px;background:transparent;color:#e9e0cd;display:flex;align-items:center;justify-content:center}
+  body.mode-design .a4-sheet .block-toolbar button:hover{background:rgba(255,255,255,.12)}
+  body.mode-design .a4-sheet .block-toolbar svg{width:11px;height:11px}
+  body.mode-design .a4-sheet .selected .block-toolbar .danger{color:#e8b4a8}
+  body.mode-design .design-hint{display:flex}
+  body.mode-design .design-section{display:block}
+  .design-section{display:none}
+  body.mode-design .design-collapsed{display:none}
+  body.mode-design .items-table tbody tr:first-child td{padding-top:13px}
+
+  .block-list{display:flex;flex-direction:column;gap:3px}
+  .block-list .bl{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:6px;font-size:10.5px;color:var(--brown-800);background:#fff;border:1px solid rgba(229,217,194,.6)}
+  .block-list .bl.active{background:var(--gold-50);border-color:var(--gold-300)}
+  .block-list .bl svg{width:11px;height:11px;color:#cbbfa7}
+  .block-list .bl .nm{flex:1}
+  .block-list .bl .ey{color:var(--brown-600)}
+  .swatches{display:flex;gap:6px;align-items:center}
+  .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #e0d3b9;cursor:pointer}
+  .sw.on{box-shadow:0 0 0 1.5px var(--brown-700)}
+  .row-inline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
+
+  /* ============ RECEIPT VIEW ============ */
+  .show-receipt{display:none}
+  body.mode-receipt .show-receipt{display:block}
+  body.mode-receipt .hide-receipt{display:none !important}
+  body.mode-receipt .stage-canvas.stage-receipt{display:flex}
+  body.mode-receipt .stage-canvas.stage-invoice{display:none}
+  .receipts{display:flex;gap:44px;align-items:flex-start;justify-content:center;padding:8px 10px}
+  .receipt-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .receipt{background:#fff;color:#141414;font-family:'Courier New',ui-monospace,monospace;box-shadow:0 16px 40px rgba(44,36,21,.2),0 2px 6px rgba(44,36,21,.1);position:relative;overflow:hidden}
+  .receipt.w80{width:302px;padding:26px 18px 20px}
+  .receipt.w58{width:220px;padding:20px 13px 16px}
+  .r-head{text-align:center}
+  .r-name{font-weight:700;letter-spacing:.13em}
+  .w80 .r-name{font-size:12.5px}
+  .w58 .r-name{font-size:10.5px}
+  .r-sub{letter-spacing:.24em;margin-top:3px}
+  .w80 .r-sub{font-size:7.5px}
+  .w58 .r-sub{font-size:6.5px}
+  .r-addr{color:#3c3c3c;line-height:1.55;margin-top:7px}
+  .w80 .r-addr{font-size:8.5px}
+  .w58 .r-addr{font-size:7.5px}
+  .r-rule{border-top:1px dashed #9a9a9a;margin:10px 0}
+  .r-title{font-weight:700;letter-spacing:.22em;text-align:center}
+  .w80 .r-title{font-size:9.5px}
+  .w58 .r-title{font-size:8.5px}
+  .r-meta{text-align:center;color:#454545;margin-top:4px;line-height:1.5}
+  .w80 .r-meta{font-size:8px}
+  .w58 .r-meta{font-size:7px}
+  .r-item{display:flex;justify-content:space-between;gap:10px;line-height:1.35;padding:3px 0}
+  .w80 .r-item{font-size:8.8px}
+  .w58 .r-item{font-size:7.6px}
+  .r-item .d{flex:1;min-width:0}
+  .r-item .s{color:#5c5c5c;display:block;margin-top:1px}
+  .w80 .r-item .s{font-size:7.6px}
+  .w58 .r-item .s{font-size:6.8px}
+  .r-item .a{white-space:nowrap;text-align:right}
+  .r-line{display:flex;justify-content:space-between;padding:1.5px 0}
+  .w80 .r-line{font-size:8.5px}
+  .w58 .r-line{font-size:7.4px}
+  .r-line.dim{color:#555}
+  .r-total{display:flex;justify-content:space-between;font-weight:700;border-top:1px solid #141414;margin-top:6px;padding-top:6px}
+  .w80 .r-total{font-size:11px}
+  .w58 .r-total{font-size:9.5px}
+  .r-pay{text-align:center;color:#333;line-height:1.5;margin-top:9px}
+  .w80 .r-pay{font-size:8px}
+  .w58 .r-pay{font-size:7px}
+  .r-thanks{text-align:center;margin-top:8px;letter-spacing:.05em}
+  .w80 .r-thanks{font-size:8.5px}
+  .w58 .r-thanks{font-size:7.5px}
+  .barcode{height:26px;width:72%;margin:14px auto 2px;background:repeating-linear-gradient(90deg,#141414 0 2px,#fff 2px 4px,#141414 4px 5px,#fff 5px 8px)}
+  .w58 .barcode{height:20px;width:78%;margin-top:10px}
+  .r-code{text-align:center;font-size:6.5px;letter-spacing:.38em;color:#333}
+  .r-credit{text-align:center;font-size:6.5px;color:#9a9a9a;margin-top:8px;letter-spacing:.04em;font-family:var(--ui)}
+  .receipt-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brown-700);display:flex;align-items:center;gap:6px}
+  .receipt-label span{font-weight:500;letter-spacing:.02em;text-transform:none;color:#9b8b70;font-size:9px}
+
+  /* paper close-up view */
+  body.paper-view .appbar,body.paper-view .panel,body.paper-view .stage-top,
+  body.paper-view .privacy-note,body.paper-view .design-hint{display:none !important}
+  body.paper-view .shell{display:flex;height:100vh;background:#ece4d3;background-image:radial-gradient(#d8c9a9 0.7px,transparent 0.7px);background-size:17px 17px}
+  body.paper-view .stage{flex:1;background:none}
+  body.paper-view .stage-canvas{display:flex !important;padding:30px}
+  body.paper-view .stage-canvas.stage-receipt{display:none !important}
+  body.paper-view .a4-sheet{box-shadow:0 30px 80px rgba(44,36,21,.28),0 4px 12px rgba(44,36,21,.12)}
+
+  /* mode visibility helpers for invoice stage */
+  .show-design{display:none}
+  body.mode-design .show-design{display:flex}
+  body.mode-receipt .stage-top .seg-designer{display:none}
+  body.mode-receipt .panel > .card{order:10}
+  body.mode-receipt #cardFormat{order:1}
+  body.mode-receipt #cardReceiptOpts{order:2}
+  body.mode-receipt #cardBusiness{order:3}
+  body.mode-receipt #cardItems{order:4}
+  body.mode-receipt #cardTax{order:5}
+  body.mode-receipt #cardPay{order:6}
+  .panel-foot{order:20}
+  .panel-ver{order:21}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0l3-3m-3 3L5 7M3 12v1.5h10V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-print" viewBox="0 0 16 16"><path d="M4.5 6V2.5h7V6M4 11.5H2.5V6h11v5.5H12M4.5 9.5h7v4h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 16 16"><circle cx="6" cy="4" r="1" fill="currentColor"/><circle cx="10" cy="4" r="1" fill="currentColor"/><circle cx="6" cy="8" r="1" fill="currentColor"/><circle cx="10" cy="8" r="1" fill="currentColor"/><circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="10" cy="12" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.8 8S4.3 3.8 8 3.8 14.2 8 14.2 8 11.7 12.2 8 12.2 1.8 8 1.8 8z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.2h5.8l.6-8.2M6.8 7v3.5M9.2 7v3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 16 16"><path d="M11.3 2.6a1.6 1.6 0 0 1 2.2 2.2L5.8 12.5 2.5 13.5l1-3.3 7.8-7.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.5V3m0 0L4.8 6.2M8 3l3.2 3.2M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.3" y="7" width="9.4" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.4a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.2h11M7 6.2V13.5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2.5h5.2L12.5 6v7.5H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.2 2.5V6h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 16 16"><path d="M2.5 6.5L8 3l5.5 3.5H2.5zM4 7.5V12M6.7 7.5V12M9.3 7.5V12M12 7.5V12M3 12.7h10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10m0 0L9.5 4.5M13 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="appbar">
+  <div class="brand">
+    <img src="../ceejlux-logo.png" alt="CeejLux">
+    <div class="brand-div"></div>
+    <div>
+      <div class="brand-name">CeejLux Invoice Studio</div>
+      <div class="brand-sub">Invoices · Receipts · A4 / A5 / POS</div>
+    </div>
+  </div>
+  <div class="pill-private"><svg class="i"><use href="#i-lock"/></svg>Local-only · files never uploaded</div>
+  <div class="appbar-spacer"></div>
+  <button class="btn ghost"><svg><use href="#i-reset"/></svg>Reset</button>
+  <button class="btn"><svg><use href="#i-print"/></svg>Print</button>
+  <button class="btn primary"><svg><use href="#i-download"/></svg>Download PDF</button>
+</header>
+
+<main class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="panel">
+
+    <!-- 1 FORMAT -->
+    <section class="card" id="cardFormat">
+      <div class="card-head">
+        <div class="card-num">1</div><div class="card-title">Format</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="seg" id="segFormat">
+          <button id="segInvoice" class="active"><svg><use href="#i-file"/></svg>Invoice</button>
+          <button id="segReceipt"><svg><use href="#i-print"/></svg>Receipt</button>
+        </div>
+        <div class="chips">
+          <button class="chip active" id="chipA4"><span class="dot"></span>A4 · 210×297</button>
+          <button class="chip" id="chipA5"><span class="dot"></span>A5 · 148×210</button>
+          <button class="chip" id="chip80"><span class="dot"></span>80 mm · POS</button>
+          <button class="chip" id="chip58"><span class="dot"></span>58 mm · handheld</button>
+        </div>
+        <div class="hint">Invoices print on A4 or A5. Receipts reuse the same invoice data in a thermal layout.</div>
+      </div>
+    </section>
+
+    <!-- 2 DESIGN (collapsed default) -->
+    <section class="card hide-receipt" id="cardDesign">
+      <div class="card-head">
+        <div class="card-num">2</div><div class="card-title">Design</div>
+        <div class="card-sum design-collapsed">Studio Default · Georgia · Minimal</div>
+        <div class="card-sum show-design">Editing template</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body design-collapsed">
+        <button class="mini-btn" style="width:100%;height:30px"><svg style="width:11px;height:11px;vertical-align:-1px;margin-right:4px"><use href="#i-layout"/></svg>Edit design</button>
+        <div class="hint">Start from our template, then drag blocks anywhere, change font &amp; table style, or save your own template.</div>
+      </div>
+      <div class="card-body design-section">
+        <div class="field"><label>Template</label>
+          <select><option>Studio Default (editing)</option><option>Adebayo letterhead – clean</option></select>
+        </div>
+        <div>
+          <div class="micro" style="margin-bottom:6px">Blocks</div>
+          <div class="block-list">
+            <div class="bl"><svg class="grip"><use href="#i-grip"/></svg><span class="nm">Letterhead</span><svg class="ey"><use href="#i-eye"/></svg></div>
+            <div class="bl"><svg class="grip"><use href="#i-grip"/></svg><span class="nm">Bill to</span><svg class="ey"><use href="#i-eye"/></svg></div>
+            <div class="bl"><svg class="grip"><use href="#i-grip"/></svg><span class="nm">Invoice meta</span><svg class="ey"><use href="#i-eye"/></svg></div>
+            <div class="bl active"><svg class="grip"><use href="#i-grip"/></svg><span class="nm">Items table</span><svg class="ey"><use href="#i-eye"/></svg></div>
+            <div class="bl"><svg class="grip"><use href="#i-grip"/></svg><span class="nm">Totals &amp; words</span><svg class="ey"><use href="#i-eye"/></svg></div>
+            <div class="bl"><svg class="grip"><use href="#i-grip"/></svg><span class="nm">Payment &amp; notes</span><svg class="ey"><use href="#i-eye"/></svg></div>
+            <div class="bl"><svg class="grip"><use href="#i-grip"/></svg><span class="nm">Signature</span><svg class="ey"><use href="#i-eye"/></svg></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Font</label><select><option>Georgia</option><option>Times New Roman</option><option>Inter</option></select></div>
+          <div class="field"><label>Table style</label><select><option>Minimal</option><option>Classic grid</option><option>Zebra</option></select></div>
+        </div>
+        <div class="row-inline"><span style="font-size:10px;font-weight:600;color:var(--brown-800)">Accent</span>
+          <div class="swatches">
+            <span class="sw on" style="background:#b99a4b"></span>
+            <span class="sw" style="background:#2c2415"></span>
+            <span class="sw" style="background:#26364d"></span>
+            <span class="sw" style="background:#3d5a40"></span>
+            <span class="sw" style="background:#6b3f52"></span>
+          </div>
+        </div>
+        <div class="row-inline"><span>Snap to guides · 1 mm</span><button class="switch on"></button></div>
+        <button class="mini-btn" style="width:100%;height:28px"><svg style="width:10px;height:10px;vertical-align:-1px;margin-right:4px"><use href="#i-copy"/></svg>Save as template</button>
+      </div>
+    </section>
+
+    <!-- 3 BUSINESS -->
+    <section class="card" id="cardBusiness">
+      <div class="card-head">
+        <div class="card-num">3</div><div class="card-title">Your business</div>
+        <div class="card-sum">Adebayo &amp; Sons</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="field"><select><option>Adebayo &amp; Sons Trading Ltd.</option><option>+ New business profile</option></select></div>
+        <div class="lh-card hide-receipt">
+          <div class="lh-thumb"><i></i><div class="t"></div><div class="l"></div><div class="l" style="width:55%"></div><div class="e"></div><div class="l" style="width:80%"></div></div>
+          <div class="meta"><b>Full-page letterhead</b><span>A4 · letterhead.png · 1.2 MB</span><span style="color:var(--brown-600);font-weight:600;margin-top:2px">Replace image</span></div>
+          <button class="mini-btn"><svg style="width:10px;height:10px"><use href="#i-upload"/></svg></button>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>TIN</label><input value="01234567-0001"></div>
+          <div class="field"><label>RC number</label><input value="1234567"></div>
+        </div>
+        <div class="hint with-icon"><svg><use href="#i-lock"/></svg>Letterhead and signatures are stored only in this browser.</div>
+      </div>
+    </section>
+
+    <!-- 4 BILL TO -->
+    <section class="card hide-receipt" id="cardBill">
+      <div class="card-head">
+        <div class="card-num">4</div><div class="card-title">Bill to</div>
+        <div class="card-sum">Zenith Retail Ltd.</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="field"><label>Customer</label><select><option>Zenith Retail Ltd. · Lagos</option><option>+ New customer</option></select></div>
+        <div class="grid2">
+          <div class="field"><label>Phone</label><input value="+234 802 111 4466"></div>
+          <div class="field"><label>Email</label><input value="accounts@zenithretail.ng"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 DETAILS -->
+    <section class="card hide-receipt" id="cardDetails">
+      <div class="card-head">
+        <div class="card-num">5</div><div class="card-title">Details</div>
+        <div class="card-sum">INV-0012 · Unpaid</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="grid2">
+          <div class="field"><label>Invoice no.</label><input value="INV-0012"></div>
+          <div class="field"><label>PO reference</label><input value="PO-8841"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Issue date</label><input value="28 Nov 2026"></div>
+          <div class="field"><label>Due date</label><input value="12 Dec 2026"></div>
+        </div>
+        <div class="seg" style="margin-top:2px">
+          <button style="height:24px;font-size:10px">Draft</button>
+          <button style="height:24px;font-size:10px">Sent</button>
+          <button class="active" style="height:24px;font-size:10px">Unpaid</button>
+          <button style="height:24px;font-size:10px">Paid</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECEIPT OPTIONS -->
+    <section class="card show-receipt" id="cardReceiptOpts">
+      <div class="card-head">
+        <div class="card-num">2</div><div class="card-title">Receipt options</div>
+        <div class="card-sum">80 mm</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="toggle-row"><span>Business name</span><button class="switch on"></button></div>
+        <div class="toggle-row"><span>Line items</span><button class="switch on"></button></div>
+        <div class="toggle-row"><span>VAT &amp; discount</span><button class="switch on"></button></div>
+        <div class="toggle-row"><span>Payment method</span><button class="switch on"></button></div>
+        <div class="toggle-row"><span>Thank-you note</span><button class="switch on"></button></div>
+        <div class="toggle-row"><span>QR code</span><button class="switch"></button></div>
+        <div class="hint">Thermal receipts print in black &amp; white. Choose 80 mm (desk POS) or 58 mm (handheld).</div>
+      </div>
+    </section>
+
+    <!-- 6 ITEMS -->
+    <section class="card" id="cardItems">
+      <div class="card-head">
+        <div class="card-num show-invoice-num">6</div>
+        <div class="card-title">Items</div>
+        <div class="card-sum">4 items · ₦480,000</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="item-row"><svg class="grip"><use href="#i-grip"/></svg><div class="it-main"><div class="it-name">Brand identity design</div><div class="it-sub">1 × ₦250,000</div></div><div class="it-amt">₦250,000</div></div>
+        <div class="item-row"><svg class="grip"><use href="#i-grip"/></svg><div class="it-main"><div class="it-name">Social media templates</div><div class="it-sub">3 × ₦45,000</div></div><div class="it-amt">₦135,000</div></div>
+        <div class="item-row"><svg class="grip"><use href="#i-grip"/></svg><div class="it-main"><div class="it-name">Printed brochures</div><div class="it-sub">1 × ₦80,000</div></div><div class="it-amt">₦80,000</div></div>
+        <div class="item-row"><svg class="grip"><use href="#i-grip"/></svg><div class="it-main"><div class="it-name">Delivery within Lagos</div><div class="it-sub">1 × ₦15,000</div></div><div class="it-amt">₦15,000</div></div>
+        <button class="add-item"><svg><use href="#i-plus"/></svg>Add item</button>
+      </div>
+    </section>
+
+    <!-- 7 TAX -->
+    <section class="card" id="cardTax">
+      <div class="card-head">
+        <div class="card-num show-invoice-num">7</div><div class="card-title">Tax &amp; discount</div>
+        <div class="card-sum">VAT 7.5% · 5% off</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+    </section>
+
+    <!-- 8 PAYMENT -->
+    <section class="card" id="cardPay">
+      <div class="card-head">
+        <div class="card-num show-invoice-num">8</div><div class="card-title">Payment &amp; bank</div>
+        <div class="card-sum">GTBank · 0123456789</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+    </section>
+
+    <!-- 9 SIGNATURE -->
+    <section class="card hide-receipt" id="cardSig">
+      <div class="card-head">
+        <div class="card-num">9</div><div class="card-title">Signature</div>
+        <div class="card-sum">Draw · saved</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="card-body tight">
+        <div class="sig-tabs">
+          <button class="active"><svg><use href="#i-pen"/></svg>Draw</button>
+          <button>Type</button>
+          <button><svg><use href="#i-upload"/></svg>Upload</button>
+        </div>
+        <div class="sig-pad">
+          <span class="script">A. Adebayo</span>
+          <div class="pad-actions">
+            <button title="Clear"><svg><use href="#i-x"/></svg></button>
+            <button title="Done"><svg><use href="#i-check"/></svg></button>
+          </div>
+        </div>
+        <div class="sig-saved">
+          <div class="th">A. A.</div>
+          <div class="th" style="font-size:17px">B. O.</div>
+          <button class="add"><svg style="width:12px;height:12px"><use href="#i-plus"/></svg></button>
+          <span style="font-size:9px;color:var(--label);align-self:center;margin-left:2px">Saved</span>
+        </div>
+        <div class="toggle-row"><span>Show on invoice</span><button class="switch on"></button></div>
+        <div class="field"><label>Caption</label><input value="A. O. Adebayo · Managing Director"></div>
+        <div class="pos-row"><span class="codechip">X 134 mm</span><span class="codechip">Y 228 mm</span><span class="codechip">62 mm wide</span><button class="mini-btn">Reset</button></div>
+        <div class="hint">Drag the signature on the page; arrow keys nudge it 1 mm.</div>
+      </div>
+    </section>
+
+    <!-- NOTES -->
+    <section class="card hide-receipt" id="cardNotes">
+      <div class="card-head">
+        <div class="card-num">10</div><div class="card-title">Notes &amp; terms</div>
+        <div class="card-sum">Net 14 · Thank you</div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+    </section>
+
+    <div class="panel-foot">
+      <button class="btn"><svg><use href="#i-download"/></svg>Backup JSON</button>
+      <button class="btn"><svg><use href="#i-upload"/></svg>Import</button>
+    </div>
+    <div class="panel-ver">CeejLux Invoice Studio · v0.1 design preview</div>
+  </aside>
+
+  <!-- ================= STAGE ================= -->
+  <section class="stage">
+    <div class="stage-top">
+      <div class="live"><span class="dot"></span>Live preview</div>
+      <span class="paper-chip" id="paperLabel">A4 · 210 × 297 mm</span>
+      <div class="spacer"></div>
+      <div class="seg mini seg-designer">
+        <button id="tglPreview" class="active">Preview</button>
+        <button id="tglDesign"><svg><use href="#i-layout"/></svg>Design</button>
+      </div>
+      <span class="zoom">Fit</span>
+    </div>
+
+    <!-- Invoice stage -->
+    <div class="stage-canvas stage-invoice">
+      <div class="paper-wrap" id="paperWrap">
+        <article class="a4-sheet" id="sheet">
+
+          <div class="sheet-letterhead" data-block data-label="Letterhead">
+            <div class="block-tag">Letterhead</div>
+            <div class="lh-band"></div>
+            <div class="lh-head">
+              <div class="lh-left">
+                <div class="lh-mark">A&amp;S</div>
+                <div>
+                  <div class="lh-name">ADEBAYO &amp; SONS</div>
+                  <div class="lh-sub">TRADING LIMITED · LAGOS</div>
+                </div>
+              </div>
+              <div class="lh-right">
+                <div>14 Marina Road, Lagos Island</div>
+                <div>Lagos, Nigeria</div>
+                <div>+234 803 555 0142 · hello@adebayosons.ng</div>
+              </div>
+            </div>
+            <div class="lh-rule"><span></span></div>
+          </div>
+
+          <div class="sheet-body">
+            <div class="doc-title">
+              <div>
+                <h1>INVOICE</h1>
+                <div class="gold-dash"></div>
+              </div>
+              <div class="status-wrap">
+                <div class="status-chip">UNPAID</div>
+                <div class="status-due">Due 12 Dec 2026</div>
+              </div>
+            </div>
+
+            <div class="bill-meta">
+              <div class="bill" data-block data-label="Bill to">
+                <div class="block-tag">Bill to</div>
+                <div class="micro">Bill to</div>
+                <div class="bill-name">Zenith Retail Ltd.</div>
+                <div class="bill-lines">
+                  12 Adeola Odeku Street, Victoria Island<br>
+                  Lagos, Nigeria<br>
+                  +234 802 111 4466 · accounts@zenithretail.ng
+                </div>
+              </div>
+              <div class="meta" data-block data-label="Invoice meta">
+                <div class="block-tag">Invoice meta</div>
+                <div class="meta-row"><span>INVOICE NO.</span><strong>INV-0012</strong></div>
+                <div class="meta-row"><span>ISSUE DATE</span><strong>28 Nov 2026</strong></div>
+                <div class="meta-row"><span>DUE DATE</span><strong>12 Dec 2026</strong></div>
+                <div class="meta-row"><span>PO REFERENCE</span><strong>PO-8841</strong></div>
+                <div class="meta-row" style="border-bottom:0"><span>CURRENCY</span><strong>NGN · ₦</strong></div>
+              </div>
+            </div>
+
+            <div class="items" data-block data-label="Items table">
+              <div class="block-tag">Items table</div>
+              <div class="handle h1"></div><div class="handle h2"></div><div class="handle h3"></div><div class="handle h4"></div>
+              <div class="block-toolbar">
+                <button title="Drag"><svg><use href="#i-grip"/></svg></button>
+                <button title="Duplicate"><svg><use href="#i-copy"/></svg></button>
+                <button title="Hide"><svg><use href="#i-eye"/></svg></button>
+                <button class="danger" title="Delete"><svg><use href="#i-trash"/></svg></button>
+              </div>
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th style="width:46%">Description</th>
+                    <th class="c" style="width:12%">Qty</th>
+                    <th class="r" style="width:20%">Rate</th>
+                    <th class="r" style="width:22%">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><div class="it-desc">Brand identity design</div><div class="it-note">Logo, colour palette &amp; type system</div></td>
+                    <td class="qty">1</td><td class="num">₦250,000</td><td class="num">₦250,000</td>
+                  </tr>
+                  <tr>
+                    <td><div class="it-desc">Social media templates</div><div class="it-note">12 editable post templates</div></td>
+                    <td class="qty">3</td><td class="num">₦45,000</td><td class="num">₦135,000</td>
+                  </tr>
+                  <tr>
+                    <td><div class="it-desc">Printed brochures</div><div class="it-note">A5, 4-page, 300 gsm · 500 pcs</div></td>
+                    <td class="qty">1</td><td class="num">₦80,000</td><td class="num">₦80,000</td>
+                  </tr>
+                  <tr>
+                    <td><div class="it-desc">Delivery within Lagos</div><div class="it-note">Door-to-door dispatch</div></td>
+                    <td class="qty">1</td><td class="num">₦15,000</td><td class="num">₦15,000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="totals" data-block data-label="Totals">
+              <div class="block-tag">Totals</div>
+              <div class="words"><b>AMOUNT IN WORDS</b>Four hundred and ninety thousand, two hundred naira only.</div>
+              <div class="totals-box">
+                <div class="t-row"><span>Subtotal</span><span>₦480,000.00</span></div>
+                <div class="t-row disc"><span>Discount (5%)</span><span>−₦24,000.00</span></div>
+                <div class="t-row"><span>VAT (7.5%)</span><span>₦34,200.00</span></div>
+                <div class="t-total"><span>TOTAL</span><span>₦490,200.00</span></div>
+              </div>
+            </div>
+
+            <div class="pay-card" data-block data-label="Payment &amp; notes">
+              <div class="block-tag">Payment &amp; notes</div>
+              <div class="pay-col">
+                <div class="micro">Payment details</div>
+                <div class="pay-grid">
+                  <span>Bank</span><b>Guaranty Trust Bank</b>
+                  <span>Account name</span><b>Adebayo &amp; Sons Trading Ltd.</b>
+                  <span>Account no.</span><b>0123456789</b>
+                </div>
+              </div>
+              <div class="pay-col">
+                <div class="micro">Notes &amp; terms</div>
+                <div class="pay-note">Payment due within 14 days of issue. Please quote <b>INV-0012</b> on your transfer.<br>Thank you for your business.</div>
+              </div>
+            </div>
+
+            <div class="sig" data-block data-label="Signature">
+              <div class="block-tag">Signature</div>
+              <div class="sig-script">A. Adebayo</div>
+              <div class="sig-line">
+                <div class="sig-name">A. O. ADEBAYO</div>
+                <div class="sig-role">Managing Director · for Adebayo &amp; Sons</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-footer">
+            <span>RC 1234567 · TIN 01234567-0001</span>
+            <span class="pg">PAGE 1 OF 1</span>
+            <span>LAGOS · NIGERIA</span>
+          </div>
+          <div class="sheet-credit">Generated with CeejLux · Emmanuel</div>
+        </article>
+      </div>
+
+      <div class="privacy-note"><svg><use href="#i-lock"/></svg>Everything stays on this device</div>
+      <div class="design-hint"><svg><use href="#i-grip"/></svg>Design mode — drag blocks · arrow keys nudge 1 mm</div>
+    </div>
+
+    <!-- Receipt stage -->
+    <div class="stage-canvas stage-receipt">
+      <div class="receipts">
+        <div class="receipt-col">
+          <div class="receipt w80">
+            <div class="r-head">
+              <div class="r-name">ADEBAYO &amp; SONS</div>
+              <div class="r-sub">TRADING LIMITED</div>
+              <div class="r-addr">14 Marina Road, Lagos Island<br>+234 803 555 0142</div>
+            </div>
+            <div class="r-rule"></div>
+            <div class="r-title">SALES RECEIPT</div>
+            <div class="r-meta">No. INV-0012 · 28 Nov 2026 · 10:42</div>
+            <div class="r-rule"></div>
+            <div class="r-item"><div class="d">Brand identity design<span class="s">1 × ₦250,000</span></div><div class="a">₦250,000</div></div>
+            <div class="r-item"><div class="d">Social media templates<span class="s">3 × ₦45,000</span></div><div class="a">₦135,000</div></div>
+            <div class="r-item"><div class="d">Printed brochures<span class="s">1 × ₦80,000</span></div><div class="a">₦80,000</div></div>
+            <div class="r-item"><div class="d">Delivery within Lagos<span class="s">1 × ₦15,000</span></div><div class="a">₦15,000</div></div>
+            <div class="r-rule"></div>
+            <div class="r-line dim"><span>Subtotal</span><span>₦480,000</span></div>
+            <div class="r-line dim"><span>Discount (5%)</span><span>−₦24,000</span></div>
+            <div class="r-line dim"><span>VAT (7.5%)</span><span>₦34,200</span></div>
+            <div class="r-total"><span>TOTAL</span><span>₦490,200</span></div>
+            <div class="r-pay">Paid · Bank transfer<br>GTBank •••• 6789</div>
+            <div class="r-thanks">Thank you for your patronage</div>
+            <div class="barcode"></div>
+            <div class="r-code">INV-0012</div>
+            <div class="r-credit">Generated with CeejLux · Emmanuel</div>
+          </div>
+          <div class="receipt-label">80 mm <span>· desk POS</span></div>
+        </div>
+
+        <div class="receipt-col">
+          <div class="receipt w58">
+            <div class="r-head">
+              <div class="r-name">ADEBAYO &amp; SONS</div>
+              <div class="r-sub">TRADING LTD</div>
+              <div class="r-addr">14 Marina Rd, Lagos<br>+234 803 555 0142</div>
+            </div>
+            <div class="r-rule"></div>
+            <div class="r-title">RECEIPT</div>
+            <div class="r-meta">INV-0012 · 28 Nov 2026</div>
+            <div class="r-rule"></div>
+            <div class="r-item"><div class="d">Brand identity<span class="s">1 × 250,000</span></div><div class="a">₦250,000</div></div>
+            <div class="r-item"><div class="d">Social templates<span class="s">3 × 45,000</span></div><div class="a">₦135,000</div></div>
+            <div class="r-item"><div class="d">Brochures<span class="s">1 × 80,000</span></div><div class="a">₦80,000</div></div>
+            <div class="r-item"><div class="d">Delivery<span class="s">1 × 15,000</span></div><div class="a">₦15,000</div></div>
+            <div class="r-rule"></div>
+            <div class="r-line dim"><span>Subtotal</span><span>₦480,000</span></div>
+            <div class="r-line dim"><span>Discount</span><span>−₦24,000</span></div>
+            <div class="r-line dim"><span>VAT 7.5%</span><span>₦34,200</span></div>
+            <div class="r-total"><span>TOTAL</span><span>₦490,200</span></div>
+            <div class="r-pay">Paid · Transfer</div>
+            <div class="r-thanks">Thank you!</div>
+            <div class="r-credit">Generated with CeejLux</div>
+          </div>
+          <div class="receipt-label">58 mm <span>· handheld</span></div>
+        </div>
+      </div>
+      <div class="privacy-note"><svg><use href="#i-lock"/></svg>Everything stays on this device</div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode') || 'editor';
+  if (mode === 'design') document.body.classList.add('mode-design');
+  if (mode === 'receipt') document.body.classList.add('mode-receipt');
+  if (mode === 'paper') document.body.classList.add('paper-view');
+
+  // Format controls reflect the active mode
+  const segInvoice = document.getElementById('segInvoice');
+  const segReceipt = document.getElementById('segReceipt');
+  const chipA4 = document.getElementById('chipA4');
+  const chip80 = document.getElementById('chip80');
+  const paperLabel = document.getElementById('paperLabel');
+  if (mode === 'receipt') {
+    segReceipt.classList.add('active'); segInvoice.classList.remove('active');
+    chip80.classList.add('active'); chipA4.classList.remove('active');
+    paperLabel.textContent = 'Receipt · 80 mm thermal';
+    document.querySelector('#cardItems .card-num').textContent = '4';
+    document.querySelector('#cardTax .card-num').textContent = '5';
+    document.querySelector('#cardPay .card-num').textContent = '6';
+  }
+
+  // Stage toggle reflects design mode
+  if (mode === 'design') {
+    document.getElementById('tglDesign').classList.add('active');
+    document.getElementById('tglPreview').classList.remove('active');
+    document.querySelector('.items').classList.add('selected');
+  }
+
+  // Fit A4 sheet to the stage
+  function fit() {
+    const canvas = document.querySelector('.stage-invoice');
+    const sheet = document.getElementById('sheet');
+    const wrap = document.getElementById('paperWrap');
+    if (!canvas || !sheet || canvas.offsetParent === null) return;
+    const isPaper = document.body.classList.contains('paper-view');
+    const pad = isPaper ? 60 : 48;
+    const cw = canvas.clientWidth - pad;
+    const ch = canvas.clientHeight - pad;
+    let scale = Math.min(cw / 794, ch / 1123);
+    if (isPaper) scale = Math.min(scale, 1.02);
+    sheet.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = (794 * scale) + 'px';
+    wrap.style.height = (1123 * scale) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+  setTimeout(fit, 120);
+  window.addEventListener('load', fit);
+
+  if (params.get('scroll') === 'sig') {
+    setTimeout(() => {
+      const p = document.querySelector('.panel');
+      const el = document.getElementById('cardSig');
+      p.scrollTop = el.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - 8;
+    }, 250);
+  }
+</script>
+</body>
+</html>
