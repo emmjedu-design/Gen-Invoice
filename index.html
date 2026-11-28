@@ -3,7 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CeejLux Invoice Studio</title>
+<title>CeejLux Invoice Studio — invoices &amp; receipts that stay on your device</title>
+<meta name="description" content="Create letterhead invoices and thermal receipts in your browser. Logo, signature, VAT, discounts, multi-currency and one-click PDF — no account, nothing uploaded.">
+<meta name="theme-color" content="#241c0f">
+<meta name="author" content="CeejLux · Emmanuel">
+<meta name="application-name" content="CeejLux Invoice Studio">
+
+<!-- Link previews: replace og:url / og:image with the full deployed URL after hosting. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CeejLux Invoice Studio">
+<meta property="og:title" content="CeejLux Invoice Studio — invoices &amp; receipts, beautifully yours">
+<meta property="og:description" content="Your letterhead, logo and signature, then a polished PDF in one click. A4, A5 and 80/58 mm thermal receipts. Local-only — files never leave your device.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CeejLux Invoice Studio — cream and gold invoice preview with the headline Invoices &amp; receipts, beautifully yours.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CeejLux Invoice Studio — invoices &amp; receipts, beautifully yours">
+<meta name="twitter:description" content="Letterhead invoices and thermal receipts in your browser. Logo, signature, VAT, multi-currency, one-click PDF. Local-only.">
+<meta name="twitter:image" content="og-image.png">
+<meta name="twitter:image:alt" content="CeejLux Invoice Studio share card">
+
 <link rel="icon" type="image/png" href="ceejlux-logo.png">
 <link rel="apple-touch-icon" href="ceejlux-logo.png">
 <link rel="stylesheet" href="vendor/fonts.css">
@@ -86,6 +107,14 @@
         <svg class="chev"><use href="#i-chev"/></svg>
       </div>
       <div class="card-body tight">
+        <div class="field"><label>Header style</label>
+          <select id="selHeaderRc">
+            <option value="band">Band — black bar</option>
+            <option value="minimal">Minimal — line only</option>
+            <option value="center">Centred — classic</option>
+          </select>
+          <div class="micro" style="margin-top:4px">Your logo and contact details show when “Business name” is on.</div>
+        </div>
         <label class="toggle-row"><span>Business name</span><input type="checkbox" class="switch" id="roBusiness"></label>
         <label class="toggle-row"><span>Line items</span><input type="checkbox" class="switch" id="roItems"></label>
         <label class="toggle-row"><span>VAT &amp; discount</span><input type="checkbox" class="switch" id="roTax"></label>

@@ -607,17 +607,42 @@ function renderInvoicePreview() {
 }
 
 /* ============================= render: receipt ============================= */
+function receiptHeaderMarkup(p) {
+  const style = headerStyle();
+  const logo = p.logoId ? memImages.get(p.logoId) : '';
+  const name = esc(p.companyName || 'Your Company');
+  const phoneMail = [p.phone, p.email].filter(Boolean).map(esc).join(' · ');
+  const contact = [p.address1, p.address2, phoneMail].filter(Boolean).map(esc);
+  const tin = p.tin ? `TIN ${esc(p.tin)}` : '';
+  const img = logo ? `<img class="rc-logo" src="${logo}" alt="">` : '';
+  const contactLines = contact.length ? `<div class="rc-h-cont">${contact.join('<br>')}</div>` : '';
+  if (style === 'minimal') {
+    return `<div class="rc-head rc-h-min">
+      <div class="rc-h-row">${img}<div class="rc-h-name">${name}</div></div>
+      ${contactLines}
+      ${tin ? `<div class="rc-h-cont">${tin}</div>` : ''}
+    </div><div class="rc-h-rule"></div>`;
+  }
+  if (style === 'band') {
+    return `<div class="rc-head rc-h-band">
+      ${logo ? `<div class="rc-logo-chip">${img}</div>` : ''}
+      <div class="rc-h-name">${name}</div>
+      ${contactLines}
+      ${tin ? `<div class="rc-h-cont">${tin}</div>` : ''}
+    </div>`;
+  }
+  return `<div class="rc-head rc-h-center">
+    ${img}
+    <div class="rc-h-name">${name}</div>
+    ${contactLines}
+    ${tin ? `<div class="rc-h-cont">${tin}</div>` : ''}
+  </div>`;
+}
+
 function receiptMarkup(compact) {
   const d = doc, o = d.receiptOpts || {}, p = biz(), T = totalsOf(d);
   const L = [];
-  if (o.business) {
-    L.push(`<div class="c b lg">${esc(p.companyName || 'Your Company')}</div>`);
-    if (p.address1) L.push(`<div class="c mut">${esc(p.address1)}</div>`);
-    if (p.address2) L.push(`<div class="c mut">${esc(p.address2)}</div>`);
-    const contact = [p.phone, p.email].filter(Boolean).map(esc).join(' · ');
-    if (contact) L.push(`<div class="c mut">${contact}</div>`);
-    if (p.tin) L.push(`<div class="c mut">TIN ${esc(p.tin)}</div>`);
-  }
+  if (o.business) L.push(receiptHeaderMarkup(p));
   L.push('<hr>');
   L.push(`<div class="line"><span>${d.type === 'receipt' ? 'Receipt' : 'Invoice'} no.</span><b>${esc(d.number || '—')}</b></div>`);
   L.push(`<div class="line"><span>Date</span><span>${esc(fmtDate(d.issueDate))}</span></div>`);
@@ -755,6 +780,7 @@ function syncDesignControls() {
   $('#selFont').value = doc.design.font || 'georgia';
   $('#selTable').value = doc.design.table || 'minimal';
   $('#selHeader').value = headerStyle();
+  $('#selHeaderRc').value = headerStyle();
   $('#inpAccent').value = doc.design.accent || '#b99a4b';
   const m = doc.design.margins || { top: 36, x: 16 };
   $('#inpMarginTop').value = m.top; $('#mTopLbl').textContent = Math.round(m.top) + ' mm';
@@ -1453,6 +1479,7 @@ function bindEvents() {
   $('#selFont').onchange = e => { doc.design.font = e.target.value; customDesign(); };
   $('#selTable').onchange = e => { doc.design.table = e.target.value; customDesign(); };
   $('#selHeader').onchange = e => { doc.design.header = e.target.value; customDesign(); };
+  $('#selHeaderRc').onchange = e => { doc.design.header = e.target.value; syncDesignControls(); renderPreview(); scheduleSave(); };
   $('#inpAccent').oninput = e => { doc.design.accent = e.target.value; customDesign(); };
   $('#selTemplate').onchange = applyTemplate;
   $('#btnSaveTemplate').onclick = saveTemplate;
